@@ -1,0 +1,502 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  body {
+    @apply font-sans bg-cream text-bark;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  @media (min-width: 768px) {
+    body { padding-bottom: 0; }
+  }
+  ::selection { @apply bg-terra/25; }
+  button:focus:not(:focus-visible) { outline: none; }
+  
+  /* Плавные переходы для интерактивных элементов */
+  button, a, input, select, textarea {
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  }
+}
+
+@layer components {
+  .bg-paper {
+    background-color: #faf6f0;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(193, 120, 90, 0.07) 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(139, 168, 136, 0.09) 0%, transparent 45%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+
+  .btn-primary {
+    @apply px-6 py-3 min-h-[44px] rounded-2xl text-white font-medium
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terra focus-visible:ring-offset-2
+      active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed;
+    background: linear-gradient(135deg, #c1785a 0%, #a86045 100%);
+    box-shadow: 0 8px 24px -8px rgba(193, 120, 90, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  }
+  .btn-primary:hover:not(:disabled) {
+    box-shadow: 0 12px 32px -8px rgba(193, 120, 90, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    @apply px-4 py-2 min-h-[44px] rounded-xl text-bark/70 hover:bg-bark/5 hover:text-bark
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage;
+  }
+
+  .input {
+    @apply w-full px-4 py-3 rounded-2xl border border-bark/15 bg-white/70
+      placeholder:text-bark/40 text-bark;
+  }
+  .input:focus {
+    outline: none;
+    border-color: rgba(139, 168, 136, 0.6);
+    box-shadow: 0 0 0 3px rgba(139, 168, 136, 0.15);
+    background: white;
+  }
+
+  .card-warm {
+    @apply bg-white rounded-3xl border border-bark/5;
+    box-shadow: 0 10px 40px -12px rgba(63, 52, 44, 0.15), 0 2px 8px rgba(63, 52, 44, 0.04);
+  }
+}
+
+/* === ТЁМНАЯ ТЕМА === */
+.dark .bg-paper {
+  background-color: #1c1917 !important;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(193, 120, 90, 0.06) 0%, transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(139, 168, 136, 0.06) 0%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+.dark body,
+.dark .bg-cream { background-color: #1c1917 !important; color: #f5f0e8; }
+
+.dark .bg-white,
+.dark .bg-white\/85,
+.dark .bg-white\/90,
+.dark .bg-white\/95,
+.dark .bg-white\/80 { background-color: #2a2624 !important; }
+
+.dark .bg-cream\/50,
+.dark .bg-cream\/30,
+.dark .bg-cream\/20 { background-color: rgba(42, 38, 36, 0.8) !important; }
+
+.dark .text-bark { color: #f5f0e8 !important; }
+.dark .text-bark\/80 { color: rgba(245, 240, 232, 0.85) !important; }
+.dark .text-bark\/70 { color: rgba(245, 240, 232, 0.75) !important; }
+.dark .text-bark\/60 { color: rgba(245, 240, 232, 0.65) !important; }
+.dark .text-bark\/50 { color: rgba(245, 240, 232, 0.55) !important; }
+.dark .text-bark\/40 { color: rgba(245, 240, 232, 0.45) !important; }
+
+.dark .border-bark\/5 { border-color: rgba(245, 240, 232, 0.1) !important; }
+.dark .border-bark\/10 { border-color: rgba(245, 240, 232, 0.15) !important; }
+.dark .border-bark\/15 { border-color: rgba(245, 240, 232, 0.2) !important; }
+.dark .border-bark\/20 { border-color: rgba(245, 240, 232, 0.25) !important; }
+
+.dark .input {
+  background-color: #2a2624 !important;
+  border-color: rgba(245, 240, 232, 0.2) !important;
+  color: #f5f0e8 !important;
+}
+.dark .input:focus {
+  background-color: #2a2624 !important;
+  border-color: #8ba888 !important;
+  box-shadow: 0 0 0 3px rgba(139, 168, 136, 0.2);
+}
+
+.dark .hover\:bg-bark\/5:hover { background-color: rgba(245, 240, 232, 0.08) !important; }
+.dark .hover\:bg-cream:hover { background-color: #332e2b !important; }
+
+.dark .card-warm,
+.dark .shadow-warm {
+  box-shadow: 0 10px 40px -12px rgba(0, 0, 0, 0.4) !important;
+}
+
+.dark .bg-\[\#faf6f0\] { background-color: #232019 !important; }
+
+.dark .tree-canvas {
+  background-color: #1f1c18;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.03) 0%, transparent 55%),
+    radial-gradient(circle at 12% 88%, rgba(193, 120, 90, 0.06) 0%, transparent 42%),
+    linear-gradient(rgba(139, 168, 136, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 168, 136, 0.04) 1px, transparent 1px);
+  border-color: rgba(245, 240, 232, 0.1);
+}
+
+.dark .tree-gen-label { fill: rgba(245, 240, 232, 0.3); }
+.dark .tree-link { stroke: rgba(245, 240, 232, 0.25); }
+.dark .tree-link-spouse { stroke: #d08a6c; }
+.dark .tree-link-extra { stroke: rgba(139, 168, 136, 0.5); }
+.dark .tree-link-step { stroke: rgba(208, 138, 108, 0.5); }
+.dark .tree-link.is-active { stroke: #9db99a; }
+.dark .tree-card-bg { fill: #2a2624; stroke: rgba(245, 240, 232, 0.15); }
+.dark .tree-card.is-f .tree-card-bg { fill: #2e2628; }
+.dark .tree-card.is-m .tree-card-bg { fill: #262a30; }
+.dark .tree-card.is-me .tree-card-bg { fill: #262e38; stroke: #7aa7e8; }
+.dark .tree-card.is-gone .tree-card-bg { fill: #262320; }
+.dark .tree-name { color: #f5f0e8; }
+.dark .tree-years { color: rgba(245, 240, 232, 0.5); }
+.dark .tree-badge-bg { fill: #7aa7e8; }
+.dark .tree-badge-text { fill: #fff; }
+
+.dark .online-dot { border-color: #2a2624; }
+.dark ::-webkit-scrollbar-thumb { background: rgba(245, 240, 232, 0.15); }
+.dark ::-webkit-scrollbar-thumb:hover { background: rgba(245, 240, 232, 0.3); }
+
+.dark .skeleton { background: rgba(245, 240, 232, 0.06); }
+.dark .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(245, 240, 232, 0.06) 50%,
+    transparent 100%
+  );
+}
+
+/* === АНИМАЦИИ === */
+
+/* Появление снизу (для модалок) */
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Плавное появление (для блоков) */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in { animation: fadeIn 0.4s ease-out both; }
+
+/* Увеличение (для лайтбокса) */
+@keyframes scaleIn {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.animate-scale-in { animation: scaleIn 0.3s ease-out both; }
+
+/* Пульсация онлайн-индикатора */
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+.online-dot {
+  @apply w-3 h-3 rounded-full bg-green-500 border-2 border-white;
+  animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+.dark .online-dot { border-color: #232020; }
+
+/* Парение плавающей кнопки */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.animate-float { animation: float 3s ease-in-out infinite; }
+
+/* Плавное появление снизу (для сообщений в чате) */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === СЕМЕЙНОЕ ДРЕВО === */
+
+.tree-canvas {
+  background-color: #f4ecd9;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.55) 0%, transparent 55%),
+    radial-gradient(circle at 12% 88%, rgba(193, 120, 90, 0.1) 0%, transparent 42%),
+    linear-gradient(rgba(139, 168, 136, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 168, 136, 0.09) 1px, transparent 1px);
+  background-size: auto, auto, 28px 28px, 28px 28px;
+  border: 1px solid rgba(63, 52, 44, 0.1);
+}
+
+.tree-svg { user-select: none; }
+.tree-card { cursor: pointer; }
+.tree-card, .tree-card * { -webkit-user-drag: none; user-drag: none; }
+
+.tree-gen-label {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: rgba(63, 52, 44, 0.32);
+}
+
+.tree-link {
+  fill: none;
+  stroke: rgba(63, 52, 44, 0.28);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.2s ease, stroke-width 0.2s ease, opacity 0.2s ease;
+}
+.tree-link-spouse { stroke: #c1785a; stroke-width: 3; }
+.tree-link-descent { stroke-width: 2.5; }
+.tree-link-extra { stroke-dasharray: 6 6; stroke: rgba(139, 168, 136, 0.75); }
+/* Отчим/мачеха: своя штриховка, чтобы не путать с биологическим родителем. */
+.tree-link-step { stroke-dasharray: 2 5; stroke-linecap: round; stroke: rgba(193, 120, 90, 0.6); }
+.tree-link.is-active { stroke: #8ba888; stroke-width: 3.5; opacity: 1; }
+.tree-link.is-dim { opacity: 0.18; }
+
+.tree-card-bg {
+  fill: #fffdf9;
+  stroke: rgba(63, 52, 44, 0.14);
+  stroke-width: 1.5;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+.tree-card-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 3;
+  transition: stroke 0.2s ease;
+}
+.tree-card:hover .tree-card-bg { stroke: rgba(193, 120, 90, 0.55); }
+.tree-card.is-f .tree-card-bg { fill: #fdf5f7; }
+.tree-card.is-m .tree-card-bg { fill: #f4f8fd; }
+.tree-card.is-me .tree-card-bg { fill: #eef4fb; stroke: #6495ed; stroke-width: 2.5; }
+.tree-card.is-related .tree-card-ring { stroke: rgba(139, 168, 136, 0.55); }
+.tree-card.is-selected .tree-card-ring { stroke: #8ba888; stroke-width: 4; }
+.tree-card.is-dim { opacity: 0.35; }
+.tree-card.is-gone .tree-card-bg { fill: #f2f0ec; }
+
+.tree-name { font-size: 12.5px; color: #3f342c; }
+.tree-years { font-size: 10.5px; color: rgba(63, 52, 44, 0.55); }
+
+/* Бейдж «Это я» рисуется прямо в SVG, чтобы не зависеть от foreignObject */
+.tree-badge-bg { fill: #6495ed; }
+.tree-badge-text {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: #fff;
+  letter-spacing: 0.02em;
+}
+
+.dark .tree-canvas {
+  background-color: #1a1714;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 55%),
+    radial-gradient(circle at 12% 88%, rgba(193, 120, 90, 0.12) 0%, transparent 42%),
+    linear-gradient(rgba(139, 168, 136, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139, 168, 136, 0.07) 1px, transparent 1px);
+  border-color: rgba(232, 226, 213, 0.12);
+}
+
+.dark .tree-gen-label { fill: rgba(232, 226, 213, 0.35); }
+.dark .tree-link { stroke: rgba(232, 226, 213, 0.3); }
+.dark .tree-link-spouse { stroke: #d08a6c; }
+.dark .tree-link-extra { stroke: rgba(139, 168, 136, 0.6); }
+.dark .tree-link-step { stroke: rgba(208, 138, 108, 0.55); }
+.dark .tree-link.is-active { stroke: #9db99a; }
+.dark .tree-card-bg { fill: #262220; stroke: rgba(232, 226, 213, 0.16); }
+.dark .tree-card.is-f .tree-card-bg { fill: #2a2327; }
+.dark .tree-card.is-m .tree-card-bg { fill: #22262c; }
+.dark .tree-card.is-me .tree-card-bg { fill: #232b36; stroke: #7aa7e8; }
+.dark .tree-card.is-gone .tree-card-bg { fill: #242220; }
+.dark .tree-name { color: #e8e2d5; }
+.dark .tree-years { color: rgba(232, 226, 213, 0.55); }
+
+/* Плавный скролл-бар */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(63, 52, 44, 0.2); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(63, 52, 44, 0.4); }
+.dark ::-webkit-scrollbar-thumb { background: rgba(232, 226, 213, 0.2); }
+.dark ::-webkit-scrollbar-thumb:hover { background: rgba(232, 226, 213, 0.4); }
+
+/* === МОБИЛЬНАЯ ОПТИМИЗАЦИЯ === */
+/* 100vh на iOS/Android включает адресную строку — нижний край модалки и поля
+   ввода уезжают за неё, а поле чата прячется под клавиатуру. dvh — реальная
+   видимая высота. Фолбэк делаем через @supports, а не через дубли классов
+   Tailwind: порядок двух утилит в собранном CSS непредсказуем, поэтому
+   «max-h-[92vh] max-h-[92dvh]» могло победиться vh. Один класс + @supports
+   гарантирует, что старые браузеры останутся на vh, а новые возьмут dvh. */
+.h-screen { height: 100vh; }
+.min-h-screen { min-height: 100vh; }
+
+/* Нижний «лист» модалки: на телефоне занимает почти весь экран, на десктопе
+   чуть меньше. Правые классы самодостаточны — медиазапрос внутри, поэтому в
+   JSX достаточно одного класса без md:-префиксов. */
+.sheet { max-height: 92vh; }
+.sheet-tall { max-height: 94vh; }
+.sheet-half { height: 80vh; }
+.main-frame { min-height: calc(100vh - 64px); }
+/* Страница древа: ФИКСИРОВАННАЯ высота (не min-height), чтобы flex-1 у карты
+   реально растянулся на остаток экрана, а страница не скроллилась.
+   Мобильный минус: шапка (~60px) + padding-bottom body под нижнюю навигацию (72px).
+   Десктопный минус: sticky-шапка (~70px). */
+.tree-page { height: calc(100vh - 134px); }
+.chat-frame { height: calc(100vh - 190px); }
+.loading-frame { min-height: 60vh; }
+
+@media (min-width: 768px) {
+  .sheet { max-height: 90vh; }
+  .sheet-tall { max-height: 90vh; }
+  /* На десктопе комментарии не тянутся на 80% окна — только ограничиваются. */
+  .sheet-half { height: auto; max-height: 80vh; }
+  .chat-frame { height: 70vh; }
+  .tree-page { height: calc(100vh - 72px); }
+}
+
+@supports (height: 100dvh) {
+  .h-screen { height: 100dvh; }
+  .min-h-screen { min-height: 100dvh; }
+  .sheet { max-height: 92dvh; }
+  .sheet-tall { max-height: 94dvh; }
+  .sheet-half { height: 80dvh; }
+  .main-frame { min-height: calc(100dvh - 64px); }
+  .chat-frame { height: calc(100dvh - 190px); }
+  .loading-frame { min-height: 60dvh; }
+  .tree-page { height: calc(100dvh - 134px - env(safe-area-inset-bottom)); }
+  @media (min-width: 768px) {
+    .sheet { max-height: 90dvh; }
+    .sheet-tall { max-height: 90dvh; }
+    .sheet-half { height: auto; max-height: 80dvh; }
+    .tree-page { height: calc(100dvh - 70px); }
+  }
+}
+
+html { height: 100%; }
+body { min-height: 100%; }
+
+/* Нижняя навигация не должна залезать под «домашний» жест iOS. */
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+.safe-top { padding-top: env(safe-area-inset-top); }
+
+/* Не даём тексту накапливаться под виртуальной клавиатурой и
+   запрещаем автоувеличение шрифта в landscape на iOS. */
+input, textarea, select { font-size: max(16px, 1rem); }
+@media (max-width: 767px) {
+  body { -webkit-text-size-adjust: 100%; }
+}
+
+/* Touch-зоны: все кнопки не меньше 44px по стандарту доступности. */
+@media (pointer: coarse) {
+  button:not(.compact-tap) { min-height: 44px; }
+  .tree-canvas { cursor: default; }
+}
+
+/* === МЕНЬШЕ АНИМАЦИЙ === */
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* === СКЕЛЕТОНЫ === */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: rgba(63, 52, 44, 0.08);
+  border-radius: 0.75rem;
+}
+.dark .skeleton { background: rgba(232, 226, 213, 0.08); }
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: shimmerSlide 1.4s ease-in-out infinite;
+}
+.dark .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.09) 50%,
+    transparent 100%
+  );
+}
+@keyframes shimmerSlide {
+  100% { transform: translateX(100%); }
+}
+
+/* === ДИЗАЙН-ФИШКИ === */
+
+/* Появление списка «лесенкой» — используется со style={{animationDelay}} */
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-rise { animation: riseIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Мягкое «дыхание» акцентных элементов (онлайн-статус, индикатор звонка) */
+@keyframes breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.12); }
+}
+.animate-breathe { animation: breathe 2.2s ease-in-out infinite; }
+
+/* Градиентная рамка вокруг активного объекта */
+.ring-gradient {
+  position: relative;
+  isolation: isolate;
+}
+.ring-gradient::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, #8ba888, #c1785a 55%, #6495ed);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -1;
+}
+
+/* Тактильный отклик карточек на тап */
+.tap-scale { transition: transform 0.12s ease; }
+.tap-scale:active { transform: scale(0.97); }
+
+/* Свечение вокруг кнопки действия (молодёжный режим любит такие акценты) */
+.glow-terra { box-shadow: 0 0 0 0 rgba(193, 120, 90, 0.55); animation: glowPulse 2.6s ease-out infinite; }
+@keyframes glowPulse {
+  0% { box-shadow: 0 0 0 0 rgba(193, 120, 90, 0.5); }
+  70% { box-shadow: 0 0 0 14px rgba(193, 120, 90, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(193, 120, 90, 0); }
+}
+
+/* Размытый «тост» внизу экрана */
+.toast {
+  animation: toastIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Чипы-реакции */
+.chip {
+  @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium;
+}

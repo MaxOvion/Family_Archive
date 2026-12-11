@@ -1,0 +1,264 @@
+common.add
+  ru: Добавить
+  en: Add
+common.save
+  ru: Сохранить
+  en: Save
+common.cancel
+  ru: Отмена
+  en: Cancel
+common.close
+  ru: Закрыть
+  en: Close
+common.open
+  ru: Открыть
+  en: Open
+common.delete
+  ru: Удалить
+  en: Delete
+common.search
+  ru: Поиск
+  en: Search
+common.loading
+  ru: Загрузка...
+  en: Loading...
+common.error
+  ru: Что-то пошло не так
+  en: Something went wrong
+common.retry
+  ru: Повторить
+  en: Retry
+common.back
+  ru: Назад
+  en: Back
+common.yes
+  ru: Да
+  en: Yes
+common.no
+  ru: Нет
+  en: No
+common.copy
+  ru: Копировать
+  en: Copy
+common.copied
+  ru: Скопировано
+  en: Copied
+common.optional
+  ru: необязательно
+  en: optional
+common.required
+  ru: обязательно
+  en: required
+common.online
+  ru: В сети
+  en: Online
+common.offline
+  ru: Не в сети
+  en: Offline
+common.justNow
+  ru: только что
+  en: just now
+common.minAgo
+  ru: {n} мин назад
+  en: {n} min ago
+common.hoursAgo
+  ru: {n} ч назад
+  en: {n} h ago
+common.daysAgo
+  ru: {n} дн назад
+  en: {n} d ago
+common.language
+  ru: Язык
+  en: Language
+common.today
+  ru: Сегодня
+  en: Today
+common.yesterday
+  ru: Вчера
+  en: Yesterday
+tree.title
+  ru: Семейное древо
+  en: Family tree
+tree.subtitleCenter
+  ru: Центр древа: {name}
+  en: Tree center: {name}
+tree.subtitleHint
+  ru: Откройте любого человека, чтобы увидеть связи
+  en: Open any person to see their relations
+tree.count
+  ru: {count} в древе
+  en: {count} people
+tree.emptyTitle
+  ru: Древа пока нет
+  en: The tree is empty
+tree.emptyText
+  ru: Добавьте первого человека — потом свяжете его с родителями, супругой и детьми.
+  en: Add the first person, then link parents, spouse and children.
+tree.addFirst
+  ru: Добавить первого
+  en: Add the first one
+tree.addPerson
+  ru: Добавить человека
+  en: Add person
+tree.searchPlaceholder
+  ru: Имя, город или год рождения...
+  en: Name, city or birth year...
+tree.searchNone
+  ru: Никого не нашлось
+  en: Nothing found
+tree.hint
+  ru: Тяните, чтобы двигать · колесо или щипок — масштаб
+  en: Drag to move · wheel or pinch to zoom
+tree.hintMobile
+  ru: Тяните пальцем
+  en: Drag with a finger
+tree.fit
+  ru: Вписать всё древо
+  en: Fit whole tree
+tree.showMe
+  ru: Показать меня
+  en: Show me
+tree.markMe
+  ru: Отметить себя в древе
+  en: Mark yourself in the tree
+tree.zoomIn
+  ru: Приблизить
+  en: Zoom in
+tree.zoomOut
+  ru: Отдалить
+  en: Zoom out
+tree.reset
+  ru: Сбросить вид
+  en: Reset view
+tree.me
+  ru: Это я
+  en: This is me
+tree.noRelations
+  ru: связей пока нет
+  en: no relations yet
+tree.relations
+  ru: {parents} род. · {children} дет.
+  en: {parents} parents · {children} children
+tree.spouse
+  ru: супруг(а)
+  en: spouse
+tree.addParent
+  ru: Родитель
+  en: Parent
+tree.addSpouse
+  ru: Супруг(а)
+  en: Spouse
+tree.addChild
+  ru: Ребёнок
+  en: Child
+tree.openCard
+  ru: Карточка
+  en: Profile
+tree.newPerson
+  ru: Новый человек
+  en: New person
+tree.father
+  ru: Отец
+  en: Father
+tree.mother
+  ru: Мать
+  en: Mother
+tree.spouseField
+  ru: Супруг(а)
+  en: Spouse
+tree.childrenField
+  ru: Дети
+  en: Children
+tree.childrenHint
+  ru: Отметьте тех, кому этот человек приходится родителем
+  en: Pick the people this person is a parent of
+tree.notSelected
+  ru: — не указан —
+  en: — not set —
+tree.noOneToPick
+  ru: Пока некого выбрать
+  en: Nothing to pick yet
+tree.relationsBlock
+  ru: Связи в древе
+  en: Tree relations
+tree.f
+  ru: Мужской
+  en: Male
+tree.m
+  ru: Женский
+  en: Female
+tree.gender
+  ru: Пол
+  en: Gender
+tree.fullName
+  ru: ФИО
+  en: Full name
+tree.fullNamePlaceholder
+  ru: Иванов Иван Иванович
+  en: John Ivan Smith
+tree.birthDate
+  ru: Дата рождения
+  en: Date of birth
+tree.deathDate
+  ru: Дата смерти
+  en: Date of death
+tree.birthPlace
+  ru: Место рождения
+  en: Place of birth
+tree.city
+  ru: Город проживания
+  en: City
+tree.biography
+  ru: Биография
+  en: Biography
+tree.biographyPlaceholder
+  ru: Короткий рассказ о человеке...
+  en: A short story about this person...
+tree.avatar
+  ru: Фото
+  en: Photo
+tree.avatarHint
+  ru: Нажмите, чтобы выбрать
+  en: Tap to choose
+tree.saveToTree
+  ru: Добавить в древо
+  en: Add to tree
+tree.saving
+  ru: Сохранение...
+  en: Saving...
+tree.errName
+  ru: Укажите имя
+  en: Name is required
+tree.errBirth
+  ru: Укажите дату рождения
+  en: Date of birth is required
+tree.errSameParent
+  ru: Отец и мать не могут быть одним и тем же человеком
+  en: Father and mother cannot be the same person
+tree.errSpouseChild
+  ru: Супруг не может быть одновременно ребёнком
+  en: A spouse cannot also be a child
+tree.errDeathBefore
+  ru: Дата смерти не может быть раньше даты рождения
+  en: Date of death cannot be before date of birth
+tree.errSelfParent
+  ru: Нельзя сделать человека своим собственным родителем
+  en: A person cannot be their own parent
+tree.parentFor
+  ru: Станется родителем для «{name}»
+  en: Will become a parent of “{name}”
+tree.spouseOf
+  ru: Супруг(а) для «{name}»
+  en: Spouse of “{name}”
+tree.childOf
+  ru: Станется ребёнком для «{name}»
+  en: Will become a child of “{name}”
+tree.legendMe
+  ru: Это я
+  en: This is me
+tree.legendMale
+  ru: Мужчины
+  en: Male
+tree.legendFemale
+  ru: Женщины
+  en: Female

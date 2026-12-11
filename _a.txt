@@ -1,0 +1,171 @@
+album.title
+  ru: Семейный альбом
+  en: Family album
+album.subtitle
+  ru: Ваши воспоминания в фотографиях
+  en: Your memories in photos
+album.add
+  ru: Добавить фото
+  en: Add photo
+album.search
+  ru: Поиск по названию или описанию...
+  en: Search by title or description...
+album.allYears
+  ru: Все годы
+  en: All years
+album.empty
+  ru: Альбом пуст. Нажмите «Добавить фото»!
+  en: Album is empty. Tap “Add photo”!
+album.notFound
+  ru: Ничего не найдено
+  en: Nothing found
+album.noDesc
+  ru: Без описания
+  en: No description
+album.newPhoto
+  ru: Новое фото
+  en: New photo
+album.yearN
+  ru: {year} г.
+  en: {year}
+album.changeQuery
+  ru: Попробуйте изменить запрос.
+  en: Try changing the filter.
+invite.title
+  ru: Пригласить в семью
+  en: Invite to family
+invite.subtitle
+  ru: Отправьте эту ссылку бабушке, дедушке или другим родственникам. Когда они зарегистрируются, автоматически попадут в ваше древо.
+  en: Send this link to your grandmother, grandfather or other relatives. Once they register they will join your tree automatically.
+invite.copied
+  ru: Скопировано
+  en: Copied
+invite.copy
+  ru: Скопировать
+  en: Copy
+invite.validity
+  ru: Ссылка действительна всегда. Другой человек зарегистрируется — и автоматически увидит ваше дерево.
+  en: The link never expires. When someone registers they will see your tree automatically.
+timeline.newPhoto
+  ru: Новое фото
+  en: New photo
+timeline.titleLabel
+  ru: Название
+  en: Title
+timeline.titlePH
+  ru: Например: Лето на даче
+  en: For example: Summer at the dacha
+timeline.descLabel
+  ru: Описание
+  en: Description
+timeline.descPH
+  ru: Кто здесь? Что происходит?
+  en: Who is here? What is happening?
+timeline.yearLabel
+  ru: Год
+  en: Year
+timeline.saveAlbum
+  ru: Сохранить в альбом
+  en: Save to album
+timeline.loading
+  ru: Загрузка...
+  en: Uploading...
+timeline.needFields
+  ru: Добавьте хотя бы название и фотографию
+  en: Add at least a title and a photo
+timeline.error
+  ru: Ошибка
+  en: Error
+timeline.title
+  ru: Семейный альбом
+  en: Family album
+timeline.subtitle
+  ru: Ваши воспоминания в фотографиях
+  en: Your memories in photos
+timeline.searchPlaceholder
+  ru: Поиск по названию или описанию...
+  en: Search by title or description...
+timeline.allYears
+  ru: Все годы
+  en: All years
+timeline.addPhoto
+  ru: Добавить фото
+  en: Add photo
+timeline.noDesc
+  ru: Без описания
+  en: No description
+timeline.noResults
+  ru: Ничего не найдено
+  en: Nothing found
+timeline.empty
+  ru: Альбом пуст. Нажмите «Добавить фото»!
+  en: Album is empty. Tap “Add photo”!
+timeline.titlePlaceholder
+  ru: Например: Лето на даче
+  en: For example: Summer at the dacha
+timeline.descPlaceholder
+  ru: Кто здесь? Что происходит?
+  en: Who is here? What is happening?
+timeline.save
+  ru: Сохранить в альбом
+  en: Save to album
+timeline.saving
+  ru: Загрузка...
+  en: Uploading...
+timeline.selectPhoto
+  ru: Нажмите, чтобы выбрать фото
+  en: Tap to choose a photo
+timeline.deleteConfirm
+  ru: Удалить это фото навсегда?
+  en: Delete this photo permanently?
+timeline.deleteError
+  ru: Ошибка удаления
+  en: Delete failed
+timeline.from
+  ru: из
+  en: of
+timeline.download
+  ru: Скачать
+  en: Download
+timeline.delete
+  ru: Удалить
+  en: Delete
+timeline.noDescription
+  ru: Без описания
+  en: No description
+feed.storiesTitle
+  ru: Истории семей
+  en: Family stories
+feed.storiesSubtitle
+  ru: Делитесь моментами и общайтесь
+  en: Share moments and connect
+feed.stories
+  ru: Истории семей
+  en: Family stories
+lightbox.deleteConfirm
+  ru: Удалить это фото навсегда?
+  en: Delete this photo permanently?
+lightbox.deleteError
+  ru: Ошибка удаления
+  en: Delete failed
+lightbox.from
+  ru: из
+  en: of
+lightbox.counter
+  ru: {current} из {total}
+  en: {current} of {total}
+lightbox.prev
+  ru: Назад
+  en: Previous
+lightbox.next
+  ru: Вперёд
+  en: Next
+lightbox.download
+  ru: Скачать
+  en: Download
+lightbox.delete
+  ru: Удалить
+  en: Delete
+lightbox.noDesc
+  ru: Без описания
+  en: No description

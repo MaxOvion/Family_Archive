@@ -1,0 +1,13 @@
+FIXED E:/Программы/Max_Ovion/family-archive/src/components/CallWidget.tsx:111  <div className="fixed bottom-24 md:bottom-6 right-3 md:right-6 z-[100] w-[min(320px,calc(100vw-1.5rem))] rounded-[1.5rem
+VH E:/Программы/Max_Ovion/family-archive/src/components/FamilyTree.tsx:338  className="relative flex-1 min-h-[420px] md:min-h-[520px] max-h-[75vh] rounded-[2rem] overflow-hidden shadow-warm-lg tre
+VH E:/Программы/Max_Ovion/family-archive/src/components/FamilyTree.tsx:782  className="bg-cream dark:bg-[#232020] w-full md:max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl md:rounded-[2rem] s
+VH E:/Программы/Max_Ovion/family-archive/src/components/Feed.tsx:231  <div className="bg-white dark:bg-[#232020] w-full md:max-w-lg h-[80vh] md:h-auto md:max-h-[80vh] rounded-t-3xl md:rounde
+FIXED E:/Программы/Max_Ovion/family-archive/src/components/Layout.tsx:104  <button onClick={() => setPage('messages')} className="fixed bottom-24 md:bottom-8 right-4 md:right-8 z-40 w-14 h-14 rou
+FIXED E:/Программы/Max_Ovion/family-archive/src/components/Layout.tsx:109  <nav className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-bark/10" style
+VH E:/Программы/Max_Ovion/family-archive/src/components/LegalViewer.tsx:75  className="bg-cream dark:bg-[#1b1917] w-full md:max-w-3xl max-h-[94vh] md:rounded-[2rem] rounded-t-[2rem] shadow-2xl fle
+VH E:/Программы/Max_Ovion/family-archive/src/components/Messages.tsx:168  <div className="flex items-center justify-center min-h-[60vh]">
+VH E:/Программы/Max_Ovion/family-archive/src/components/Messages.tsx:184  <div className="bg-white dark:bg-[#232020] rounded-[2rem] shadow-warm border border-bark/5 dark:border-white/5 overflow-
+HOVER E:/Программы/Max_Ovion/family-archive/src/components/Messages.tsx:506  pinned ? 'text-terra bg-terra/10' : 'text-bark/25 hover:text-terra opacity-0 group-hover:opacity-100 focus:opacity-100'
+HOVER E:/Программы/Max_Ovion/family-archive/src/components/Messages.tsx:534  saved ? 'text-terra opacity-100' : 'opacity-0 group-hover:opacity-100 focus:opacity-100'
+VH E:/Программы/Max_Ovion/family-archive/src/components/PersonModal.tsx:218  className="bg-cream dark:bg-[#232020] w-full md:max-w-3xl max-h-[92vh] md:max-h-[90vh] overflow-y-auto rounded-t-3xl md:
+VH E:/Программы/Max_Ovion/family-archive/src/components/SettingsModal.tsx:93  className="bg-cream dark:bg-[#1b1917] w-full md:max-w-lg max-h-[92vh] md:rounded-[2rem] rounded-t-[2rem] shadow-warm-lg 

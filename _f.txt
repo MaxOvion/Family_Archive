@@ -1,0 +1,168 @@
+feed.title
+  ru: Лента
+  en: Feed
+feed.subtitle
+  ru: Новости вашей семьи
+  en: News of your family
+feed.empty
+  ru: В ленте пока пусто
+  en: The feed is empty
+feed.share
+  ru: Поделиться
+  en: Share
+feed.publish
+  ru: Опубликовать
+  en: Publish
+feed.captionPlaceholder
+  ru: Что нового в семье?
+  en: What is new in your family?
+feed.publicTo
+  ru: Видно: {scope}
+  en: Visible to: {scope}
+feed.scopeFamily
+  ru: всей семье
+  en: the family
+feed.scopePublic
+  ru: всем
+  en: everyone
+feed.storiesTitle
+  ru: Истории семей
+  en: Family stories
+feed.storiesSubtitle
+  ru: Делитесь моментами и общайтесь
+  en: Share moments and connect
+feed.create
+  ru: Создать историю
+  en: Create story
+feed.quiet
+  ru: Пока тихо
+  en: Nothing yet
+feed.quietHint
+  ru: Нажмите «Создать историю», чтобы поделиться первым моментом.
+  en: Tap “Create story” to share your first moment.
+feed.comments
+  ru: Комментарии
+  en: Comments
+feed.showInFeed
+  ru: Показать в общей ленте (для всех)
+  en: Show in the public feed (for everyone)
+feed.newStory
+  ru: Новая история
+  en: New story
+feed.inFamily
+  ru: Только семья
+  en: Family only
+feed.inPublic
+  ru: Публичная история
+  en: Public story
+feed.captionPH
+  ru: Что нового в вашей семье?
+  en: What is new in your family?
+feed.photoSelected
+  ru: Фото выбрано
+  en: Photo selected
+feed.attachPhoto
+  ru: Прикрепить фото
+  en: Attach photo
+feed.publishing
+  ru: Публикация...
+  en: Publishing...
+feed.publishBtn
+  ru: Опубликовать
+  en: Publish
+feed.commentsTitle
+  ru: Комментарии
+  en: Comments
+feed.commentPH
+  ru: Написать комментарий...
+  en: Write a comment...
+feed.send
+  ru: Отпр.
+  en: Send
+feed.commentsLoading
+  ru: Загрузка...
+  en: Loading...
+feed.noComments
+  ru: Пока нет комментариев. Будьте первым!
+  en: No comments yet. Be the first!
+feed.storySub
+  ru: Делитесь моментами и общайтесь
+  en: Share moments and chat
+feed.stories
+  ru: Истории семей
+  en: Family stories
+comments.placeholder
+  ru: Написать комментарий...
+  en: Write a comment...
+comments.send
+  ru: Отпр.
+  en: Send
+comments.loading
+  ru: Загрузка...
+  en: Loading...
+comments.empty
+  ru: Пока нет комментариев. Будьте первым!
+  en: No comments yet. Be the first!
+comments.public
+  ru: Публичная история
+  en: Public story
+comments.family
+  ru: Только семья
+  en: Family only
+comments.write
+  ru: Напишите текст или прикрепите фото
+  en: Write a text or attach a photo
+comments.publishing
+  ru: Публикация...
+  en: Publishing...
+comments.publish
+  ru: Опубликовать
+  en: Publish
+comments.new
+  ru: Новая история
+  en: New story
+comments.attach
+  ru: Прикрепить фото
+  en: Attach photo
+comments.attached
+  ru: Фото выбрано
+  en: Photo selected
+comments.visible
+  ru: Видно: {scope}
+  en: Visible to: {scope}
+comments.inFamily
+  ru: всей семье
+  en: the whole family
+comments.inPublic
+  ru: всем
+  en: everyone
+invite.title
+  ru: Пригласить в семью
+  en: Invite to family
+invite.subtitle
+  ru: Отправьте эту ссылку бабушке, дедушке или другим родственникам. Когда они зарегистрируются, автоматически попадут в ваше древо.
+  en: Send this link to your grandmother, grandfather or other relatives. Once they register they will join your tree automatically.
+invite.copied
+  ru: Скопировано
+  en: Copied
+invite.copy
+  ru: Скопировать
+  en: Copy
+invite.validity
+  ru: Ссылка действительна всегда. Другой человек зарегистрируется — и автоматически увидит ваше дерево.
+  en: The link never expires. When someone registers they will see your tree automatically.
+memories.title
+  ru: Воспоминания дня
+  en: On this day
+memories.subtitle
+  ru: Этот день в вашей истории
+  en: This day in your history
+memories.yearsAgo
+  ru: {n} г. назад
+  en: {n} years ago
+memories.oneYearAgo
+  ru: Год назад
+  en: One year ago
+common.pickPhoto
+  ru: Нажмите, чтобы выбрать фото
+  en: Tap to choose a photo

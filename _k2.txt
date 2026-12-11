@@ -1,0 +1,54 @@
+feed.title
+  ru: Лента
+  en: Feed
+feed.subtitle
+  ru: Новости вашей семьи
+  en: News of your family
+feed.empty
+  ru: В ленте пока пусто
+  en: The feed is empty
+feed.share
+  ru: Поделиться
+  en: Share
+feed.publish
+  ru: Опубликовать
+  en: Publish
+feed.captionPlaceholder
+  ru: Что нового в семье?
+  en: What is new in your family?
+feed.publicTo
+  ru: Видно: {scope}
+  en: Visible to: {scope}
+feed.scopeFamily
+  ru: всей семье
+  en: the family
+feed.scopePublic
+  ru: всем
+  en: everyone
+album.title
+  ru: Семейный альбом
+  en: Family album
+album.subtitle
+  ru: Ваши воспоминания в фотографиях
+  en: Your memories in photos
+album.add
+  ru: Добавить фото
+  en: Add photo
+album.search
+  ru: Поиск по названию или описанию...
+  en: Search by title or description...
+album.allYears
+  ru: Все годы
+  en: All years
+album.empty
+  ru: Альбом пуст. Нажмите «Добавить фото»!
+  en: Album is empty. Tap “Add photo”!
+album.notFound
+  ru: Ничего не найдено
+  en: Nothing found
+album.noDesc
+  ru: Без описания
+  en: No description
+album.newPhoto
+  ru: Новое фото
+  en: New photo
