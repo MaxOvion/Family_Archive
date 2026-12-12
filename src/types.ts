@@ -1,3 +1,10 @@
+export interface PrivacySettings {
+  hide_avatar?: boolean;
+  hide_birth_date?: boolean;
+  hide_biography?: boolean;
+  hide_photos?: boolean;
+}
+
 export interface Profile {
   id: string;
   full_name: string;
@@ -6,8 +13,9 @@ export interface Profile {
   biography?: string;
   city?: string;
   last_seen?: string;
-  public_id?: string;        // Короткий ID для поиска (напр. "ID-A3K7M9")
-  family_owner_id?: string;  // ID того, кто создал семью (если пользователь приглашён)
+  public_id?: string;
+  family_owner_id?: string;
+  privacy?: PrivacySettings;
 }
 
 export interface Person {
@@ -26,8 +34,9 @@ export interface Person {
   photos: string[];
   pos_x: number;
   pos_y: number;
-  is_me?: boolean;           // Флаг «Это я» (создаётся автоматически при регистрации)
-  linked_user_id?: string;   // id аккаунта Supabase, привязанного к этой записи
+  is_me?: boolean;
+  linked_user_id?: string;
+  privacy?: PrivacySettings; // <--- ДОБАВЛЕНО СЮДА, ЧТОБЫ TYPESCRIPT НЕ ПУТАЛ
 }
 
 export interface TimelineEvent {
@@ -51,6 +60,8 @@ export interface Post {
   views: number;
   is_public: boolean;
   created_at: string;
+  is_liked_by_me?: boolean;
+  comments_count?: number;
 }
 
 export interface Photo {
@@ -72,12 +83,24 @@ export interface Message {
   created_at: string;
 }
 
+export type FriendshipStatus = 'none' | 'pending_outgoing' | 'pending_incoming' | 'friends';
+
 export interface ChatUser {
   id: string;
   full_name: string;
   avatar_url: string;
   last_seen?: string;
-  public_id?: string;        // Короткий ID для поиска
+  public_id?: string;
+  friendship_status?: FriendshipStatus;
+}
+
+export interface Friendship {
+  id: string;
+  requester_id: string;
+  addressee_id: string;
+  status: 'pending' | 'accepted' | 'declined' | 'blocked';
+  created_at: string;
+  updated_at: string;
 }
 
 export type Page = 'tree' | 'timeline' | 'feed' | 'messages';
