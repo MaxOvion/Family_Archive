@@ -10,7 +10,7 @@ import { initialsAvatar } from '../utils';
 import ConsentBlock, { emptyConsents, ageStatus, ageFromBirthdate, consentFlags, type ConsentState } from './ConsentBlock';
 import LegalViewer from './LegalViewer';
 
-type Mode = 'login' | 'register' | 'forgot' | 'sent';
+type Mode = 'login' | 'register' | 'forgot' | 'recover' | 'sent' | 'reset-sent';
 
 const MIN_PASSWORD = 8;
 
@@ -27,7 +27,11 @@ function passwordScore(pw: string): number {
 
 export default function Register() {
   const { t, lang, setLang } = useI18n();
-  const { signIn, signUp, uploadAvatar, updateProfile, requestPasswordReset } = useApp();
+  const {
+    signIn, signUp, uploadAvatar, updateProfile, requestPasswordReset,
+    resendSignupConfirmation, completePasswordRecovery, cancelPasswordRecovery,
+    passwordRecoveryPending,
+  } = useApp();
   const [mode, setMode] = useState<Mode>('login');
 
   const [invitedBy, setInvitedBy] = useState<string | null>(null);
@@ -50,12 +54,21 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sentEmail, setSentEmail] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const [viewDoc, setViewDoc] = useState<'privacy' | 'terms' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const status = ageStatus(ageFromBirthdate(birthDate));
 
   const score = passwordScore(password);
+
+  useEffect(() => {
+    if (passwordRecoveryPending) {
+      setError('');
+      setMode('recover');
+    }
+  }, [passwordRecoveryPending]);
 
   const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -78,14 +91,30 @@ export default function Register() {
     setError('');
 
     const cleanEmail = email.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) return setError(t('auth.emailInvalid'));
+    if (mode !== 'recover' && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail))
+      return setError(t('auth.emailInvalid'));
 
     if (mode === 'forgot') {
       setLoading(true);
       try {
         await requestPasswordReset(cleanEmail);
+        setEmail(cleanEmail);
         setSentEmail(cleanEmail);
-        switchMode('sent');
+        switchMode('reset-sent');
+      } catch (err: any) {
+        setError(mapPasswordResetError(err, t));
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    if (mode === 'recover') {
+      if (newPassword.length < MIN_PASSWORD) return setError(t('auth.passwordShort'));
+      if (newPassword !== confirmNewPassword) return setError(t('auth.passwordMismatch'));
+      setLoading(true);
+      try {
+        await completePasswordRecovery(newPassword);
       } catch (err: any) {
         setError(mapError(err, t));
       } finally {
@@ -112,7 +141,7 @@ export default function Register() {
     if (!fullName.trim()) return setError(t('auth.nameRequired'));
     if (!birthDate) return setError(t('auth.birthRequired'));
     if (status === 'child') return setError(t('auth.ageUnder13'));
-    if (!consents.terms || !consents.privacy || !consents.pd_processing || !consents.cross_border)
+    if (!Object.values(consentFlags(consents)).every(Boolean))
       return setError(t('auth.needAllConsents'));
     if (status === 'teen' && !(consents.parentConsent && consents.parentName.trim() && /@/.test(consents.parentEmail)))
       return setError(t('auth.parentRequired'));
@@ -227,34 +256,45 @@ export default function Register() {
             </div>
           )}
 
-          {mode === 'sent' ? (
+          {mode === 'sent' || mode === 'reset-sent' ? (
             <div className="animate-fade-in text-center py-6">
               <div className="w-16 h-16 rounded-full bg-sage/15 flex items-center justify-center mx-auto mb-4">
                 <MailCheck size={30} className="text-sage" />
               </div>
-              <h2 className="font-serif text-2xl text-bark dark:text-white mb-2">{t('auth.checkEmailTitle')}</h2>
+              <h2 className="font-serif text-2xl text-bark dark:text-white mb-2">
+                {mode === 'sent' ? t('auth.checkEmailTitle') : t('auth.resetTitle')}
+              </h2>
               <p className="text-sm text-bark/60 dark:text-white/60 leading-relaxed">
-                {t('auth.checkEmailText').replace('{email}', sentEmail)}
+                {mode === 'sent'
+                  ? t('auth.confirmEmailText').replace('{email}', sentEmail)
+                  : t('auth.resetEmailSent').replace('{email}', sentEmail)}
               </p>
-              <p className="text-xs text-bark/45 dark:text-white/45 mt-3 flex items-center justify-center gap-1.5">
-                <AlertTriangle size={13} /> {t('auth.checkEmailSpam')}
-              </p>
+              {mode === 'sent' && (
+                <p className="text-xs text-bark/45 dark:text-white/45 mt-3 flex items-center justify-center gap-1.5">
+                  <AlertTriangle size={13} /> {t('auth.checkEmailSpam')}
+                </p>
+              )}
+              {error && <p className="text-terra text-sm mt-4">{error}</p>}
               <div className="mt-6 space-y-2">
-                <button
-                  onClick={async () => {
-                    setLoading(true);
-                    if (mode === 'sent' && sentEmail) {
+                {mode === 'sent' && (
+                  <button
+                    onClick={async () => {
+                      setLoading(true);
+                      setError('');
                       try {
-                        await requestPasswordReset(sentEmail);
-                      } catch { /* игнорируем — письмо уже могло уйти */ }
-                    }
-                    setLoading(false);
-                  }}
-                  className="btn-ghost w-full text-sm"
-                  disabled={loading}
-                >
-                  {t('auth.resend')}
-                </button>
+                        await resendSignupConfirmation(sentEmail);
+                      } catch (err: any) {
+                        setError(mapError(err, t));
+                      } finally {
+                        setLoading(false);
+                      }
+                    }}
+                    className="btn-ghost w-full text-sm"
+                    disabled={loading}
+                  >
+                    {t('auth.resend')}
+                  </button>
+                )}
                 <button onClick={() => switchMode('login')} className="btn-primary w-full">
                   {t('auth.backToLogin')}
                 </button>
@@ -266,14 +306,16 @@ export default function Register() {
                 {mode === 'login' && t('auth.welcome')}
                 {mode === 'register' && t('auth.createAccount')}
                 {mode === 'forgot' && t('auth.resetTitle')}
+                {mode === 'recover' && t('auth.resetTitle')}
               </h2>
               <p className="text-bark/60 dark:text-white/60 mb-5 text-sm">
                 {mode === 'login' && t('auth.loginSubtitle')}
                 {mode === 'register' && t('auth.registerSubtitle')}
                 {mode === 'forgot' && t('auth.resetSubtitle')}
+                {mode === 'recover' && t('auth.newPasswordSubtitle')}
               </p>
 
-              {mode !== 'forgot' && (
+              {(mode === 'login' || mode === 'register') && (
                 <div className="flex gap-1.5 mb-5 bg-sage/10 rounded-2xl p-1">
                   <TabButton active={mode === 'login'} onClick={() => switchMode('login')} icon={LogIn}>
                     {t('auth.tabLogin')}
@@ -306,19 +348,46 @@ export default function Register() {
                   </div>
                 )}
 
-                <Field label={t('auth.email')}>
-                  <input
-                    type="email"
-                    className="input"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    inputMode="email"
-                  />
-                </Field>
+                {mode !== 'recover' && (
+                  <Field label={t('auth.email')}>
+                    <input
+                      type="email"
+                      className="input"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      inputMode="email"
+                    />
+                  </Field>
+                )}
 
-                {mode !== 'forgot' && (
+                {mode === 'recover' && (
+                  <>
+                    <Field label={t('auth.newPassword')}>
+                      <input
+                        type="password"
+                        className="input"
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        placeholder={t('auth.passwordPlaceholder')}
+                        autoComplete="new-password"
+                      />
+                    </Field>
+                    <Field label={t('auth.confirmNewPassword')}>
+                      <input
+                        type="password"
+                        className="input"
+                        value={confirmNewPassword}
+                        onChange={(e) => setConfirmNewPassword(e.target.value)}
+                        placeholder={t('auth.confirmNewPassword')}
+                        autoComplete="new-password"
+                      />
+                    </Field>
+                  </>
+                )}
+
+                {(mode === 'login' || mode === 'register') && (
                   <Field
                     label={t('auth.password')}
                     right={
@@ -399,19 +468,26 @@ export default function Register() {
                     t('auth.tabLogin')
                   ) : mode === 'forgot' ? (
                     t('auth.sendLink')
+                  ) : mode === 'recover' ? (
+                    t('auth.updatePassword')
                   ) : (
                     t('auth.createAccount')
                   )}
                 </button>
 
-                {mode === 'forgot' && (
-                  <button
-                    type="button"
-                    onClick={() => switchMode('login')}
-                    className="w-full flex items-center justify-center gap-1.5 text-sm text-bark/60 dark:text-white/60 hover:text-bark py-1"
-                  >
-                    <ArrowLeft size={15} /> {t('auth.backToLogin')}
-                  </button>
+                {(mode === 'forgot' || mode === 'recover') && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (mode === 'recover') cancelPasswordRecovery();
+                        switchMode('login');
+                      }}
+                      className="w-full flex items-center justify-center gap-1.5 text-sm text-bark/60 dark:text-white/60 hover:text-bark py-1"
+                    >
+                      <ArrowLeft size={15} /> {t('auth.backToLogin')}
+                    </button>
+                  </>
                 )}
 
                 {mode === 'login' && (
@@ -486,4 +562,11 @@ function mapError(err: any, t: (k: string) => string): string {
   if (/weak_password|password should be/i.test(m)) return t('auth.passwordWeak');
   if (/network|Failed to fetch|NetworkError/i.test(m)) return t('auth.errNetwork');
   return m || t('common.error');
+}
+
+function mapPasswordResetError(err: any, t: (k: string) => string): string {
+  const message = String(err?.message ?? '');
+  if (/rate limit|too many/i.test(message)) return t('auth.errTooMany');
+  if (/network|Failed to fetch|NetworkError/i.test(message)) return t('auth.errNetwork');
+  return t('common.error');
 }

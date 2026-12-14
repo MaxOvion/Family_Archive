@@ -7,8 +7,8 @@ import Layout from './components/Layout';
 import CallWidget from './components/CallWidget';
 
 function Shell() {
-  const { currentUser } = useApp();
-  return currentUser ? <Layout /> : <Register />;
+  const { currentUser, passwordRecoveryPending } = useApp();
+  return currentUser && !passwordRecoveryPending ? <Layout /> : <Register />;
 }
 
 export default function App() {
@@ -28,8 +28,8 @@ export default function App() {
  * и мог передавать myId/myName в useWebRTC.
  */
 function ShellInner() {
-  const { currentUser } = useApp();
-  if (!currentUser) return <Shell />;
+  const { currentUser, passwordRecoveryPending } = useApp();
+  if (!currentUser || passwordRecoveryPending) return <Shell />;
   return (
     <CallProvider myId={currentUser.id} myName={currentUser.full_name}>
       <Shell />

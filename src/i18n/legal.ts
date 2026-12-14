@@ -544,7 +544,7 @@ export const consentItems: ConsentItem[] = [
   {
     id: 'special_categories',
     labelKey: 'auth.consentBiometric',
-    required: false,
+    required: true,
     basis: 'ст. 10 152-ФЗ · Art. 9(2)(a) GDPR',
   },
 ];

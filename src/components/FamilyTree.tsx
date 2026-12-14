@@ -7,7 +7,7 @@ import { useApp } from '../store';
 import { useI18n } from '../i18n';
 import { useToast } from '../context/ToastContext';
 import type { Person } from '../types';
-import { birthYear, initialsAvatar } from '../utils';
+import { birthYear, initialsAvatar, mediaTypeForFile } from '../utils';
 import EmptyState from './EmptyState';
 import PersonModal from './PersonModal';
 import { buildLayout, relatedIds } from '../tree/layout';
@@ -21,7 +21,7 @@ const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(mi
 const oppositeGender = (p: Person): 'male' | 'female' => (p.gender === 'male' ? 'female' : 'male');
 
 export default function FamilyTree() {
-  const { persons, addPerson, updatePerson, uploadAvatar } = useApp();
+  const { persons, addPerson, updatePerson, uploadAvatar, uploadPhoto } = useApp();
   const { t } = useI18n();
   const { toast } = useToast();
 
@@ -41,7 +41,7 @@ export default function FamilyTree() {
   const pendingFocus = useRef<number | null>(null);
   viewRef.current = view;
 
-  const me = useMemo(() => persons.find((p) => p.is_me) ?? null, [persons]);
+  const me = useMemo(() => persons.find((person) => person.is_me) ?? null, [persons]);
   const layout = useMemo(() => buildLayout(persons, { focusId: me?.id ?? null }), [persons, me?.id]);
 
   const selected = useMemo(() => persons.find((p) => p.id === selectedId) ?? null, [persons, selectedId]);
@@ -93,6 +93,7 @@ export default function FamilyTree() {
 
   const fit = useCallback(() => {
     if (!layout.nodes.length) return;
+    movedRef.current = false;
     const { w, h } = viewport();
     const k = clamp(Math.min(w / layout.width, h / layout.height), 0.22, 1.1);
     animateTo({
@@ -150,7 +151,6 @@ export default function FamilyTree() {
   const onPointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     (e.target as Element).setPointerCapture?.(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    movedRef.current = true;
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()];
@@ -161,6 +161,7 @@ export default function FamilyTree() {
 
   const onPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
     if (!pointers.current.has(e.pointerId)) return;
+    movedRef.current = true;
     const prev = pointers.current.get(e.pointerId)!;
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
@@ -235,7 +236,14 @@ export default function FamilyTree() {
   });
 
   const addForm = isAdding && (
-    <AddForm persons={persons} prefill={prefill} onClose={() => { setIsAdding(false); setPrefill(null); }} onSubmit={handleSubmit} uploadAvatar={uploadAvatar} />
+    <AddForm
+      persons={persons}
+      prefill={prefill}
+      onClose={() => { setIsAdding(false); setPrefill(null); }}
+      onSubmit={handleSubmit}
+      uploadAvatar={uploadAvatar}
+      uploadPhoto={uploadPhoto}
+    />
   );
 
   if (persons.length === 0) {
@@ -453,15 +461,17 @@ interface Draft { fullName: string; birthDate: string; deathDate: string; gender
 const emptyDraft: Draft = { fullName: '', birthDate: '', deathDate: '', gender: 'male', city: '', birthPlace: '', biography: '' };
 const RELATION_KEY: Record<LinkKind, string> = { parent: 'tree.parentFor', spouse: 'tree.spouseOf', child: 'tree.childOf' };
 
-function AddForm({ persons, prefill, onClose, onSubmit, uploadAvatar }: {
+function AddForm({ persons, prefill, onClose, onSubmit, uploadAvatar, uploadPhoto }: {
   persons: Person[]; prefill: Prefill; onClose: () => void;
   onSubmit: (payload: { data: Omit<Person, 'id' | 'user_id'>; links: { parents: number[]; spouseId: number | null; childIds: number[] } }) => Promise<void>;
   uploadAvatar: (file: File) => Promise<string>;
+  uploadPhoto: (file: File, folder?: string) => Promise<string>;
 }) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<Draft>(emptyDraft);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState('');
+  const [galleryFiles, setGalleryFiles] = useState<File[]>([]);
   const [fatherId, setFatherId] = useState<number | null>(null);
   const [motherId, setMotherId] = useState<number | null>(null);
   const [spouseId, setSpouseId] = useState<number | null>(null);
@@ -493,7 +503,30 @@ function AddForm({ persons, prefill, onClose, onSubmit, uploadAvatar }: {
     setBusy(true);
     try {
       const avatarUrl = avatarFile ? await uploadAvatar(avatarFile) : '';
-      await onSubmit({ data: { full_name: draft.fullName.trim(), birth_date: draft.birthDate, death_date: draft.deathDate || undefined, gender: draft.gender, city: draft.city.trim(), birth_place: draft.birthPlace.trim(), biography: draft.biography.trim(), avatar_url: avatarUrl, photos: [], parent_ids: [], spouse_id: undefined, pos_x: 0, pos_y: 0, is_me: false }, links: { parents, spouseId, childIds } });
+      const media = await Promise.all(galleryFiles.map(async (file) => ({
+        url: await uploadPhoto(file, 'gallery'),
+        type: mediaTypeForFile(file),
+      })));
+      await onSubmit({
+        data: {
+          full_name: draft.fullName.trim(),
+          birth_date: draft.birthDate,
+          death_date: draft.deathDate || undefined,
+          gender: draft.gender,
+          city: draft.city.trim(),
+          birth_place: draft.birthPlace.trim(),
+          biography: draft.biography.trim(),
+          avatar_url: avatarUrl,
+          photos: [],
+          media,
+          parent_ids: [],
+          spouse_id: undefined,
+          pos_x: 0,
+          pos_y: 0,
+          is_me: false,
+        },
+        links: { parents, spouseId, childIds },
+      });
     } catch (err: any) { setError(err?.message ?? t('common.error')); setBusy(false); }
   };
 
@@ -527,6 +560,39 @@ function AddForm({ persons, prefill, onClose, onSubmit, uploadAvatar }: {
             <Field label={t('tree.birthPlace')}><input className="input" placeholder={t('tree.birthPlaceExample')} value={draft.birthPlace} onChange={(e) => set('birthPlace', e.target.value)} /></Field>
             <Field label={t('tree.city')}><input className="input" placeholder={t('tree.cityExample')} value={draft.city} onChange={(e) => set('city', e.target.value)} /></Field>
             <Field label={t('tree.biography')} full><textarea className="input h-24 resize-none" placeholder={t('tree.biographyPlaceholder')} value={draft.biography} onChange={(e) => set('biography', e.target.value)} /></Field>
+          </div>
+
+          <div>
+            <label className="cursor-pointer inline-flex items-center gap-2 bg-sage/10 hover:bg-sage/20 text-sageDark dark:text-sage px-4 py-2 rounded-xl text-sm font-medium">
+              <Plus size={16} /> {t('modal.addPhoto')}
+              <input
+                type="file"
+                accept="image/*,video/*"
+                multiple
+                className="hidden"
+                onChange={(event) => {
+                  const files = Array.from(event.target.files ?? []);
+                  setGalleryFiles((current) => [...current, ...files]);
+                  event.target.value = '';
+                }}
+              />
+            </label>
+            {galleryFiles.length > 0 && (
+              <ul className="mt-2 space-y-1 text-xs text-bark/60 dark:text-white/60">
+                {galleryFiles.map((file, index) => (
+                  <li key={`${file.name}-${index}`} className="flex items-center justify-between gap-2">
+                    <span className="truncate">{file.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setGalleryFiles((current) => current.filter((_, fileIndex) => fileIndex !== index))}
+                      className="text-terra"
+                    >
+                      {t('modal.remove')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div>

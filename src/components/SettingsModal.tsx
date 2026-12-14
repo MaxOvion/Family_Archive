@@ -12,7 +12,6 @@ import type { FontSize, Theme } from '../i18n';
 import { useToast } from '../context/ToastContext';
 import { consentItems } from '../i18n/legal';
 import LegalViewer from './LegalViewer';
-import InviteModal from './InviteModal';
 
 interface Props {
   onClose: () => void;
@@ -34,23 +33,19 @@ export default function SettingsModal({ onClose }: Props) {
   const [tab, setTab] = useState<'appearance' | 'privacy' | 'legal' | 'account'>('appearance');
   const [consents, setConsents] = useState<ConsentRecord[] | null>(null);
   const [exporting, setExporting] = useState(false);
-  const [inviteOpen, setInviteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [busyConsent, setBusyConsent] = useState<string | null>(null);
-
-  // === ПРИВАТНОСТЬ ===
   const [hideAvatar, setHideAvatar] = useState(false);
   const [hideBirthDate, setHideBirthDate] = useState(false);
   const [hideBio, setHideBio] = useState(false);
-  const [hidePhotos, setHidePhotos] = useState(false);
+  const [hidePosts, setHidePosts] = useState(false);
   const [savingPrivacy, setSavingPrivacy] = useState(false);
 
   useEffect(() => {
-    if (!currentUser?.privacy) return;
-    setHideAvatar(!!currentUser.privacy.hide_avatar);
-    setHideBirthDate(!!currentUser.privacy.hide_birth_date);
-    setHideBio(!!currentUser.privacy.hide_biography);
-    setHidePhotos(!!currentUser.privacy.hide_photos);
+    setHideAvatar(!!currentUser?.privacy?.hide_avatar);
+    setHideBirthDate(!!currentUser?.privacy?.hide_birth_date);
+    setHideBio(!!currentUser?.privacy?.hide_biography);
+    setHidePosts(!!currentUser?.privacy?.hide_posts || !!(currentUser?.privacy as { hide_photos?: boolean } | undefined)?.hide_photos);
   }, [currentUser?.privacy]);
 
   useEffect(() => {
@@ -65,7 +60,7 @@ export default function SettingsModal({ onClose }: Props) {
           hide_avatar: hideAvatar,
           hide_birth_date: hideBirthDate,
           hide_biography: hideBio,
-          hide_photos: hidePhotos,
+          hide_posts: hidePosts,
         },
       });
       toast(t('settings.privacySaved'), 'success');
@@ -119,9 +114,7 @@ export default function SettingsModal({ onClose }: Props) {
   };
 
   if (doc) return <LegalViewer kind={doc} onClose={() => setDoc(null)} />;
-  if (inviteOpen) return <InviteModal onClose={() => setInviteOpen(false)} />;
-
-  const joinedAt = (currentUser as any)?.created_at as string | undefined;
+  const joinedAt = currentUser?.created_at;
 
   return (
     <div
@@ -143,7 +136,6 @@ export default function SettingsModal({ onClose }: Props) {
           </button>
         </div>
 
-        {/* ТАБЫ */}
         <div className="flex gap-1 px-4 pt-3 bg-white/50 dark:bg-black/20 border-b border-bark/10 dark:border-white/10 overflow-x-auto">
           <TabBtn active={tab === 'appearance'} onClick={() => setTab('appearance')} icon={Sparkles}>
             {t('settings.sectionAppearance')}
@@ -242,16 +234,16 @@ export default function SettingsModal({ onClose }: Props) {
                 hint={t('settings.privacyBioHint')}
               />
               <Toggle
-                checked={hidePhotos}
-                onChange={setHidePhotos}
+                checked={hidePosts}
+                onChange={setHidePosts}
                 icon={Lock}
-                label={t('settings.privacyPhotos')}
-                hint={t('settings.privacyPhotosHint')}
+                label={t('settings.privacyPosts')}
+                hint={t('settings.privacyPostsHint')}
               />
               <button
                 onClick={handleSavePrivacy}
                 disabled={savingPrivacy}
-                className="btn-primary w-full py-3 flex items-center justify-center gap-2 mt-4"
+                className="btn-primary w-full py-3 flex items-center justify-center gap-2"
               >
                 {savingPrivacy ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />}
                 {t('common.save')}
@@ -326,8 +318,12 @@ export default function SettingsModal({ onClose }: Props) {
 
           {tab === 'account' && (
             <>
-              <Row icon={Users} title={t('settings.invite')} hint={t('settings.inviteHint')} onClick={() => setInviteOpen(true)} />
-              {joinedAt && <p className="text-[11px] text-bark/45 dark:text-white/45 text-center">{t('settings.joined')} · {formatDate(joinedAt)}</p>}
+              {joinedAt && (
+                <p className="text-[11px] text-bark/45 dark:text-white/45 text-center">
+                  {t('settings.joined')} · {formatDate(joinedAt)}
+                </p>
+              )}
+
               <div className="h-px bg-bark/10 dark:bg-white/10" />
               <Row icon={LogOut} title={t('settings.logout')} hint={t('settings.logoutHint')} onClick={() => signOut()} />
               <button onClick={handleDelete} disabled={deleting} className="w-full flex items-center gap-3 p-3 rounded-2xl bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 transition text-left text-red-600 dark:text-red-300 disabled:opacity-50">

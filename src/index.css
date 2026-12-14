@@ -144,12 +144,8 @@
 .dark .tree-card-bg { fill: #2a2624; stroke: rgba(245, 240, 232, 0.15); }
 .dark .tree-card.is-f .tree-card-bg { fill: #2e2628; }
 .dark .tree-card.is-m .tree-card-bg { fill: #262a30; }
-.dark .tree-card.is-me .tree-card-bg { fill: #262e38; stroke: #7aa7e8; }
-.dark .tree-card.is-gone .tree-card-bg { fill: #262320; }
 .dark .tree-name { color: #f5f0e8; }
 .dark .tree-years { color: rgba(245, 240, 232, 0.5); }
-.dark .tree-badge-bg { fill: #7aa7e8; }
-.dark .tree-badge-text { fill: #fff; }
 
 .dark .online-dot { border-color: #2a2624; }
 .dark ::-webkit-scrollbar-thumb { background: rgba(245, 240, 232, 0.15); }
@@ -167,28 +163,24 @@
 
 /* === АНИМАЦИИ === */
 
-/* Появление снизу (для модалок) */
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
 }
 .animate-slide-up { animation: slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
-/* Плавное появление (для блоков) */
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 .animate-fade-in { animation: fadeIn 0.4s ease-out both; }
 
-/* Увеличение (для лайтбокса) */
 @keyframes scaleIn {
   from { transform: scale(0.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
 .animate-scale-in { animation: scaleIn 0.3s ease-out both; }
 
-/* Пульсация онлайн-индикатора */
 @keyframes pulse-ring {
   0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
   70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
@@ -200,14 +192,12 @@
 }
 .dark .online-dot { border-color: #232020; }
 
-/* Парение плавающей кнопки */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }
 }
 .animate-float { animation: float 3s ease-in-out infinite; }
 
-/* Плавное появление снизу (для сообщений в чате) */
 @keyframes fadeInUp {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -249,7 +239,6 @@
 .tree-link-spouse { stroke: #c1785a; stroke-width: 3; }
 .tree-link-descent { stroke-width: 2.5; }
 .tree-link-extra { stroke-dasharray: 6 6; stroke: rgba(139, 168, 136, 0.75); }
-/* Отчим/мачеха: своя штриховка, чтобы не путать с биологическим родителем. */
 .tree-link-step { stroke-dasharray: 2 5; stroke-linecap: round; stroke: rgba(193, 120, 90, 0.6); }
 .tree-link.is-active { stroke: #8ba888; stroke-width: 3.5; opacity: 1; }
 .tree-link.is-dim { opacity: 0.18; }
@@ -269,24 +258,13 @@
 .tree-card:hover .tree-card-bg { stroke: rgba(193, 120, 90, 0.55); }
 .tree-card.is-f .tree-card-bg { fill: #fdf5f7; }
 .tree-card.is-m .tree-card-bg { fill: #f4f8fd; }
-.tree-card.is-me .tree-card-bg { fill: #eef4fb; stroke: #6495ed; stroke-width: 2.5; }
 .tree-card.is-related .tree-card-ring { stroke: rgba(139, 168, 136, 0.55); }
 .tree-card.is-selected .tree-card-ring { stroke: #8ba888; stroke-width: 4; }
 .tree-card.is-dim { opacity: 0.35; }
-.tree-card.is-gone .tree-card-bg { fill: #f2f0ec; }
 
 .tree-name { font-size: 12.5px; color: #3f342c; }
 .tree-years { font-size: 10.5px; color: rgba(63, 52, 44, 0.55); }
 
-/* Бейдж «Это я» рисуется прямо в SVG, чтобы не зависеть от foreignObject */
-.tree-badge-bg { fill: #6495ed; }
-.tree-badge-text {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 8.5px;
-  font-weight: 700;
-  fill: #fff;
-  letter-spacing: 0.02em;
-}
 
 .dark .tree-canvas {
   background-color: #1a1714;
@@ -307,8 +285,6 @@
 .dark .tree-card-bg { fill: #262220; stroke: rgba(232, 226, 213, 0.16); }
 .dark .tree-card.is-f .tree-card-bg { fill: #2a2327; }
 .dark .tree-card.is-m .tree-card-bg { fill: #22262c; }
-.dark .tree-card.is-me .tree-card-bg { fill: #232b36; stroke: #7aa7e8; }
-.dark .tree-card.is-gone .tree-card-bg { fill: #242220; }
 .dark .tree-name { color: #e8e2d5; }
 .dark .tree-years { color: rgba(232, 226, 213, 0.55); }
 
@@ -321,26 +297,15 @@
 .dark ::-webkit-scrollbar-thumb:hover { background: rgba(232, 226, 213, 0.4); }
 
 /* === МОБИЛЬНАЯ ОПТИМИЗАЦИЯ === */
-/* 100vh на iOS/Android включает адресную строку — нижний край модалки и поля
-   ввода уезжают за неё, а поле чата прячется под клавиатуру. dvh — реальная
-   видимая высота. Фолбэк делаем через @supports, а не через дубли классов
-   Tailwind: порядок двух утилит в собранном CSS непредсказуем, поэтому
-   «max-h-[92vh] max-h-[92dvh]» могло победиться vh. Один класс + @supports
-   гарантирует, что старые браузеры останутся на vh, а новые возьмут dvh. */
 .h-screen { height: 100vh; }
 .min-h-screen { min-height: 100vh; }
 
-/* Нижний «лист» модалки: на телефоне занимает почти весь экран, на десктопе
-   чуть меньше. Правые классы самодостаточны — медиазапрос внутри, поэтому в
-   JSX достаточно одного класса без md:-префиксов. */
 .sheet { max-height: 92vh; }
 .sheet-tall { max-height: 94vh; }
 .sheet-half { height: 80vh; }
 .main-frame { min-height: calc(100vh - 64px); }
-/* Страница древа: ФИКСИРОВАННАЯ высота (не min-height), чтобы flex-1 у карты
-   реально растянулся на остаток экрана, а страница не скроллилась.
-   Мобильный минус: шапка (~60px) + padding-bottom body под нижнюю навигацию (72px).
-   Десктопный минус: sticky-шапка (~70px). */
+
+/* Фиксируем высоту для дерева, чтобы карта не обрезалась */
 .tree-page { height: calc(100vh - 134px); }
 .chat-frame { height: calc(100vh - 190px); }
 .loading-frame { min-height: 60vh; }
@@ -348,7 +313,6 @@
 @media (min-width: 768px) {
   .sheet { max-height: 90vh; }
   .sheet-tall { max-height: 90vh; }
-  /* На десктопе комментарии не тянутся на 80% окна — только ограничиваются. */
   .sheet-half { height: auto; max-height: 80vh; }
   .chat-frame { height: 70vh; }
   .tree-page { height: calc(100vh - 72px); }
@@ -375,24 +339,19 @@
 html { height: 100%; }
 body { min-height: 100%; }
 
-/* Нижняя навигация не должна залезать под «домашний» жест iOS. */
 .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
 .safe-top { padding-top: env(safe-area-inset-top); }
 
-/* Не даём тексту накапливаться под виртуальной клавиатурой и
-   запрещаем автоувеличение шрифта в landscape на iOS. */
 input, textarea, select { font-size: max(16px, 1rem); }
 @media (max-width: 767px) {
   body { -webkit-text-size-adjust: 100%; }
 }
 
-/* Touch-зоны: все кнопки не меньше 44px по стандарту доступности. */
 @media (pointer: coarse) {
   button:not(.compact-tap) { min-height: 44px; }
   .tree-canvas { cursor: default; }
 }
 
-/* === МЕНЬШЕ АНИМАЦИЙ === */
 .reduced-motion *,
 .reduced-motion *::before,
 .reduced-motion *::after {
@@ -408,7 +367,6 @@ input, textarea, select { font-size: max(16px, 1rem); }
   }
 }
 
-/* === СКЕЛЕТОНЫ === */
 .skeleton {
   position: relative;
   overflow: hidden;
@@ -441,23 +399,18 @@ input, textarea, select { font-size: max(16px, 1rem); }
   100% { transform: translateX(100%); }
 }
 
-/* === ДИЗАЙН-ФИШКИ === */
-
-/* Появление списка «лесенкой» — используется со style={{animationDelay}} */
 @keyframes riseIn {
   from { opacity: 0; transform: translateY(14px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 .animate-rise { animation: riseIn 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 
-/* Мягкое «дыхание» акцентных элементов (онлайн-статус, индикатор звонка) */
 @keyframes breathe {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.55; transform: scale(1.12); }
 }
 .animate-breathe { animation: breathe 2.2s ease-in-out infinite; }
 
-/* Градиентная рамка вокруг активного объекта */
 .ring-gradient {
   position: relative;
   isolation: isolate;
@@ -475,11 +428,9 @@ input, textarea, select { font-size: max(16px, 1rem); }
   z-index: -1;
 }
 
-/* Тактильный отклик карточек на тап */
 .tap-scale { transition: transform 0.12s ease; }
 .tap-scale:active { transform: scale(0.97); }
 
-/* Свечение вокруг кнопки действия (молодёжный режим любит такие акценты) */
 .glow-terra { box-shadow: 0 0 0 0 rgba(193, 120, 90, 0.55); animation: glowPulse 2.6s ease-out infinite; }
 @keyframes glowPulse {
   0% { box-shadow: 0 0 0 0 rgba(193, 120, 90, 0.5); }
@@ -487,7 +438,6 @@ input, textarea, select { font-size: max(16px, 1rem); }
   100% { box-shadow: 0 0 0 0 rgba(193, 120, 90, 0); }
 }
 
-/* Размытый «тост» внизу экрана */
 .toast {
   animation: toastIn 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
@@ -496,7 +446,6 @@ input, textarea, select { font-size: max(16px, 1rem); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* Чипы-реакции */
 .chip {
   @apply inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium;
 }

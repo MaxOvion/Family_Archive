@@ -1,12 +1,17 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type { ReactNode } from 'react';
 import { dict } from './dict';
-import type { Lang } from './dict';
 
-export type { Lang };
-
-export type FontSize = 'normal' | 'large' | 'xl';
+export type Lang = 'ru' | 'en';
 export type Theme = 'light' | 'dark' | 'system';
+export type FontSize = 'normal' | 'large' | 'xl';
 
 interface I18nState {
   lang: Lang;
@@ -14,14 +19,15 @@ interface I18nState {
   t: (key: string, params?: Record<string, string | number>) => string;
   theme: Theme;
   setTheme: (t: Theme) => void;
-  /** Фактическая тёмность с учётом системной темы. */
+  /** Фактическая тёмная тема (с учётом system) */
   resolvedTheme: 'light' | 'dark';
   fontSize: FontSize;
   setFontSize: (f: FontSize) => void;
   reducedMotion: boolean;
   setReducedMotion: (v: boolean) => void;
-  /** Локализованный формат даты/времени через Intl. */
-  formatDate: (iso: string | null | undefined, opts?: Intl.DateTimeFormatOptions) => string;
+  /** Локализованный формат даты (dd.mm.yyyy или mm/dd/yyyy) */
+  formatDate: (iso: string | null | undefined) => string;
+  /** Локализованный формат времени (hh:mm) */
   formatTime: (iso: string | null | undefined) => string;
   locale: string;
 }
@@ -30,99 +36,133 @@ const Ctx = createContext<I18nState | null>(null);
 
 const LS = {
   lang: 'fa.lang',
-  theme: 'theme',
+  theme: 'fa.theme',
   fontSize: 'fa.fontSize',
   motion: 'fa.reducedMotion',
 };
 
-const read = <T,>(key: string, fallback: T): T => {
+function read<T>(key: string, fallback: T): T {
   if (typeof window === 'undefined') return fallback;
   const raw = localStorage.getItem(key);
-  return (raw as T) || fallback;
-};
+  if (raw == null) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
 
-export const FONT_SCALE: Record<FontSize, number> = {
-  normal: 1,
-  large: 1.15,
-  xl: 1.32,
-};
-
-function detectLang(): Lang {
-  const saved = read<string>(LS.lang, '');
+function detectInitialLang(): Lang {
+  if (typeof window === 'undefined') return 'ru';
+  const saved = read<Lang | null>(LS.lang, null);
   if (saved === 'ru' || saved === 'en') return saved;
-  const nav = typeof navigator !== 'undefined' ? navigator.language.toLowerCase() : 'ru';
-  return nav.startsWith('ru') ? 'ru' : 'en';
+  const nav = navigator.language.toLowerCase();
+  if (nav.startsWith('ru')) return 'ru';
+  return 'ru'; // по умолчанию русский
+}
+
+function detectInitialTheme(): Theme {
+  if (typeof window === 'undefined') return 'system';
+  const saved = read<Theme | null>(LS.theme, null);
+  if (saved === 'light' || saved === 'dark' || saved === 'system') return saved;
+  return 'system';
+}
+
+function detectInitialFontSize(): FontSize {
+  if (typeof window === 'undefined') return 'normal';
+  const saved = read<FontSize | null>(LS.fontSize, null);
+  if (saved === 'normal' || saved === 'large' || saved === 'xl') return saved;
+  return 'normal';
+}
+
+function detectInitialMotion(): boolean {
+  if (typeof window === 'undefined') return false;
+  return read<boolean>(LS.motion, false);
+}
+
+function getSystemTheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined') return 'light';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(detectLang);
-  const [theme, setThemeState] = useState<Theme>(() => read<Theme>(LS.theme, 'light'));
-  const [fontSize, setFontSizeState] = useState<FontSize>(() => read<FontSize>(LS.fontSize, 'normal'));
-  const [reducedMotion, setReducedMotionState] = useState<boolean>(() => {
-    const saved = read<string>(LS.motion, '');
-    if (saved) return saved === '1';
-    return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  });
+  const [lang, setLangState] = useState<Lang>(detectInitialLang);
+  const [theme, setThemeState] = useState<Theme>(detectInitialTheme);
+  const [fontSize, setFontSizeState] = useState<FontSize>(detectInitialFontSize);
+  const [reducedMotion, setReducedMotionState] = useState<boolean>(detectInitialMotion);
+  const [systemTheme, setSystemTheme] = useState<'light' | 'dark'>(getSystemTheme);
 
-  const locale = lang === 'ru' ? 'ru-RU' : 'en-US';
+  // Следим за системной темой
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setSystemTheme(e.matches ? 'dark' : 'light');
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const resolvedTheme: 'light' | 'dark' = theme === 'system' ? systemTheme : theme;
+
+  // Применяем тёмную тему на <html>
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (resolvedTheme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
+  }, [resolvedTheme]);
+
+  // Применяем размер шрифта и reduced-motion на <html>
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.classList.remove('font-normal', 'font-large', 'font-xl');
+    root.classList.add(
+      fontSize === 'normal' ? 'font-normal' : fontSize === 'large' ? 'font-large' : 'font-xl'
+    );
+    // Используем кастомные классы для размера, но если их нет в tailwind,
+    // это не сломает вёрстку: базовый text-base останется.
+  }, [fontSize]);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    if (reducedMotion) root.classList.add('reduced-motion');
+    else root.classList.remove('reduced-motion');
+  }, [reducedMotion]);
+
+  // Устанавливаем lang на <html>
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    localStorage.setItem(LS.lang, l);
+    try { localStorage.setItem(LS.lang, JSON.stringify(l)); } catch {}
   }, []);
 
   const setTheme = useCallback((t: Theme) => {
     setThemeState(t);
-    localStorage.setItem(LS.theme, t);
+    try { localStorage.setItem(LS.theme, JSON.stringify(t)); } catch {}
   }, []);
 
   const setFontSize = useCallback((f: FontSize) => {
     setFontSizeState(f);
-    localStorage.setItem(LS.fontSize, f);
+    try { localStorage.setItem(LS.fontSize, JSON.stringify(f)); } catch {}
   }, []);
 
   const setReducedMotion = useCallback((v: boolean) => {
     setReducedMotionState(v);
-    localStorage.setItem(LS.motion, v ? '1' : '0');
+    try { localStorage.setItem(LS.motion, JSON.stringify(v)); } catch {}
   }, []);
-
-  // Тема: системная предпочтительность + класс на <html>.
-  const [systemDark, setSystemDark] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? !!window.matchMedia?.('(prefers-color-scheme: dark)').matches : false,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
-    const apply = () => {
-      const dark = theme === 'dark' || (theme === 'system' && !!mq?.matches);
-      setSystemDark(!!mq?.matches);
-      document.documentElement.classList.toggle('dark', dark);
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#141210' : '#faf6f0');
-    };
-    apply();
-    mq?.addEventListener?.('change', apply);
-    return () => mq?.removeEventListener?.('change', apply);
-  }, [theme]);
-
-  const resolvedTheme: 'light' | 'dark' = theme === 'dark' || (theme === 'system' && systemDark) ? 'dark' : 'light';
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.style.fontSize = `${16 * FONT_SCALE[fontSize]}px`;
-    root.classList.toggle('reduced-motion', reducedMotion);
-  }, [fontSize, reducedMotion]);
-
-  useEffect(() => {
-    document.documentElement.lang = lang;
-  }, [lang]);
 
   const t = useCallback(
     (key: string, params?: Record<string, string | number>) => {
-      let str = dict[lang]?.[key] ?? dict.ru[key] ?? key;
+      const table = dict[lang] ?? dict.ru;
+      let str = table[key] ?? dict.ru[key] ?? key;
       if (params) {
         for (const [k, v] of Object.entries(params)) {
-          str = str.replaceAll(`{${k}}`, String(v));
+          str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(v));
         }
       }
       return str;
@@ -130,14 +170,21 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [lang],
   );
 
+  const locale = lang === 'ru' ? 'ru-RU' : 'en-US';
+
   const formatDate = useCallback(
-    (iso: string | null | undefined, opts?: Intl.DateTimeFormatOptions) => {
+    (iso: string | null | undefined) => {
       if (!iso) return '';
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return iso;
-      return d.toLocaleDateString(locale, opts ?? { day: 'numeric', month: 'long', year: 'numeric' });
+      if (lang === 'ru') {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}.${mm}.${d.getFullYear()}`;
+      }
+      return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
     },
-    [locale],
+    [lang],
   );
 
   const formatTime = useCallback(
@@ -145,9 +192,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       if (!iso) return '';
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return '';
-      return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
     },
-    [locale],
+    [],
   );
 
   const value = useMemo<I18nState>(
@@ -166,7 +215,13 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       formatTime,
       locale,
     }),
-    [lang, setLang, t, theme, setTheme, resolvedTheme, fontSize, setFontSize, reducedMotion, setReducedMotion, formatDate, formatTime, locale],
+    [
+      lang, setLang, t,
+      theme, setTheme, resolvedTheme,
+      fontSize, setFontSize,
+      reducedMotion, setReducedMotion,
+      formatDate, formatTime, locale,
+    ],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
-import { Image as ImageIcon, Plus, Search, X, Calendar } from 'lucide-react';
+import { Image as ImageIcon, Plus, Search, X, Calendar, ChevronLeft, ChevronRight, UserPlus } from 'lucide-react';
 import { useApp } from '../store';
 import { useI18n } from '../i18n';
 import { useToast } from '../context/ToastContext';
 import EmptyState from './EmptyState';
 import Lightbox from './Lightbox';
+import InviteModal from './InviteModal';
 import type { Photo } from '../types';
 
 export default function Timeline() {
-  const { photos, addPhoto, uploadPhoto } = useApp();
+  const { photos, addPhoto, uploadPhoto, familyMemberships, activeFamilyId } = useApp();
   const { t } = useI18n();
   const { toast } = useToast();
   const [localPhotos, setLocalPhotos] = useState<Photo[]>(photos);
@@ -26,6 +27,8 @@ export default function Timeline() {
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const canInvite = familyMemberships.some((family) => family.family_id === activeFamilyId && family.role === 'owner');
 
   useEffect(() => {
     setLocalPhotos(photos);
@@ -44,13 +47,17 @@ export default function Timeline() {
       toast(t('timeline.needFields'), 'warning');
       return;
     }
+    if (!/^\d{1,4}$/.test(year) || Number(year) < 1) {
+      toast(t('timeline.invalidYear'), 'warning');
+      return;
+    }
     setSubmitting(true);
     try {
       const imageUrl = await uploadPhoto(photoFile, 'album');
       await addPhoto({
         title: title.trim(),
         description: description.trim(),
-        year: parseInt(year),
+        year: Number(year),
         image_url: imageUrl,
       });
       setIsAdding(false);
@@ -78,20 +85,25 @@ export default function Timeline() {
   return (
     <div className="max-w-6xl mx-auto py-8 md:py-12 px-4 md:px-6">
       
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
+      <div className="mb-6 md:mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
           <h2 className="font-serif text-3xl md:text-4xl text-bark dark:text-white">{t('timeline.title')}</h2>
           <p className="text-bark/60 dark:text-white/60 text-sm mt-1">{t('timeline.subtitle')}</p>
+          </div>
+          {canInvite && (
+            <button
+              type="button"
+              onClick={() => setInviteOpen(true)}
+              className="flex items-center justify-center gap-2 rounded-2xl border border-sage/20 bg-white/80 dark:bg-white/5 px-4 py-2.5 text-sm font-semibold text-sageDark dark:text-sage shadow-sm hover:-translate-y-0.5 hover:shadow-md transition"
+            >
+              <UserPlus size={18} /> {t('settings.invite')}
+            </button>
+          )}
         </div>
-        <button 
-          onClick={() => setIsAdding(true)} 
-          className="btn-primary flex items-center justify-center gap-2 w-full md:w-auto shadow-lg"
-        >
-          <Plus size={20} /> {t('timeline.addPhoto')}
-        </button>
       </div>
 
-      <div className="bg-white dark:bg-[#232020] p-4 rounded-2xl shadow-sm border border-bark/5 dark:border-white/5 mb-8 flex flex-col md:flex-row gap-4">
+      <div className="bg-white/90 dark:bg-[#232020] p-3 md:p-4 rounded-2xl shadow-sm border border-bark/5 dark:border-white/5 mb-8 flex flex-col md:flex-row md:items-center gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-bark/40" size={20} />
           <input
@@ -102,16 +114,25 @@ export default function Timeline() {
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        <select 
-          className="input md:w-48 cursor-pointer"
-          value={selectedYear}
-          onChange={(e) => setSelectedYear(e.target.value)}
-        >
-          <option value="all">{t('timeline.allYears')}</option>
-          {years.map((y) => (
-            <option key={y} value={String(y)}>{t('album.yearN', { year: y })}</option>
-          ))}
-        </select>
+        <div className="flex gap-3">
+          <select
+            className="input min-w-0 flex-1 md:w-48 md:flex-none cursor-pointer"
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+            aria-label={t('timeline.allYears')}
+          >
+            <option value="all">{t('timeline.allYears')}</option>
+            {years.map((y) => (
+              <option key={y} value={String(y)}>{t('album.yearN', { year: y })}</option>
+            ))}
+          </select>
+          <button
+            onClick={() => setIsAdding(true)}
+            className="btn-primary flex flex-1 md:flex-none items-center justify-center gap-2 shadow-sm whitespace-nowrap"
+          >
+            <Plus size={20} /> {t('timeline.addPhoto')}
+          </button>
+        </div>
       </div>
 
       {filteredPhotos.length === 0 ? (
@@ -125,16 +146,22 @@ export default function Timeline() {
           {filteredPhotos.map((p, index) => (
             <div 
               key={p.id} 
-              className="group relative bg-white dark:bg-[#232020] p-2 rounded-xl shadow-sm hover:shadow-warm transition duration-300 cursor-pointer tap-scale"
+              className="group relative bg-white dark:bg-[#232020] p-2 rounded-2xl shadow-sm hover:shadow-warm hover:-translate-y-0.5 transition duration-300 cursor-pointer tap-scale"
               onClick={() => setLightboxIndex(index)}
             >
-              <div className="aspect-square overflow-hidden rounded-lg bg-bark/5">
-                <img src={p.image_url} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+              <div className="aspect-[4/5] overflow-hidden rounded-xl bg-gradient-to-br from-sage/10 via-cream to-terra/10">
+                <img
+                  src={p.image_url}
+                  alt={p.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                />
               </div>
-              <div className="pt-3 pb-1 px-1">
+              <div className="pt-3 pb-1 px-2">
                 <h3 className="font-serif text-bark dark:text-white font-medium truncate">{p.title}</h3>
                 <p className="text-xs text-bark/50 dark:text-white/50 line-clamp-1">{p.description || t('timeline.noDesc')}</p>
-                <div className="flex items-center gap-1 mt-2 text-xs font-medium text-terra bg-terra/10 w-fit px-2 py-0.5 rounded-full">
+                <div className="flex items-center gap-1 mt-2 text-xs font-medium text-terra bg-terra/10 w-fit px-2.5 py-1 rounded-full">
                   <Calendar size={10} /> {t('timeline.yearN', { year: p.year })}
                 </div>
               </div>
@@ -144,6 +171,8 @@ export default function Timeline() {
       )}
 
       {/* Лайтбокс */}
+      {inviteOpen && <InviteModal onClose={() => setInviteOpen(false)} />}
+
       {lightboxIndex !== null && (
         <Lightbox
           photos={filteredPhotos}
@@ -191,7 +220,40 @@ export default function Timeline() {
               </div>
               <div>
                 <label className="text-sm font-medium text-bark/80 dark:text-white/80">{t('album.photoYear')}</label>
-                <input type="number" className="input mt-1" value={year} onChange={(e) => setYear(e.target.value)} />
+                        <div className="mt-1 flex items-center gap-2 rounded-2xl border border-sage/20 bg-gradient-to-br from-white to-sage/5 dark:from-[#282421] dark:to-sage/10 p-2 shadow-inner">
+                          <button
+                            type="button"
+                            onClick={() => setYear((value) => String(Math.max(1, Number(value || new Date().getFullYear()) - 1)))}
+                            className="w-10 h-10 rounded-xl bg-white dark:bg-black/20 text-bark/60 dark:text-white/60 hover:text-terra hover:bg-terra/10 transition flex items-center justify-center"
+                            aria-label={t('album.previousYear')}
+                          >
+                            <ChevronLeft size={20} />
+                          </button>
+                          <div className="flex-1 text-center">
+                            <div className="flex items-center justify-center gap-2 text-sage">
+                              <Calendar size={16} />
+                              <span className="text-[10px] uppercase tracking-[0.18em] font-semibold">{t('album.memoryYear')}</span>
+                            </div>
+                            <input
+                              type="number"
+                              min="1"
+                              max="9999"
+                              step="1"
+                              inputMode="numeric"
+                              className="w-full bg-transparent text-center font-serif text-2xl font-bold text-bark dark:text-white focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                              value={year}
+                              onChange={(event) => setYear(event.target.value.replace(/\D/g, '').slice(0, 4))}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setYear((value) => String(Math.min(9999, Number(value || new Date().getFullYear()) + 1)))}
+                            className="w-10 h-10 rounded-xl bg-white dark:bg-black/20 text-bark/60 dark:text-white/60 hover:text-terra hover:bg-terra/10 transition flex items-center justify-center"
+                            aria-label={t('album.nextYear')}
+                          >
+                            <ChevronRight size={20} />
+                          </button>
+                        </div>
               </div>
               <button onClick={handleSave} disabled={submitting} className="btn-primary w-full mt-2">
                 {submitting ? t('common.loading') : t('album.saveToAlbum')}

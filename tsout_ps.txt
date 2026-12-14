@@ -1,0 +1,13 @@
+﻿powershell : строка:1 знак:43
+строка:1 знак:2
++  powershell -Command "cd 'e:\Programs\Max_Ovion\family-archive' && &  ...
++  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (строка:1 знак:43:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
++ cd 'e:\Programs\Max_Ovion\family-archive' && & 'npm' exec 'tsc' '--no ...
++                                           ~~
+Лексема "&&" не является допустимым разделителем операторов в этой версии.
+    + CategoryInfo          : ParserError: (:) [], ParentContainsErrorRecordException
+    + FullyQualifiedErrorId : InvalidEndOfLine
+ 

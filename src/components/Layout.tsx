@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Clock, Rss, TreePine, MessageCircle, Settings, Sun, Moon } from 'lucide-react';
+import { Clock, Rss, TreePine, MessageCircle, Settings, Sun, Moon, Users } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useApp } from '../store';
 import { useI18n } from '../i18n';
@@ -8,9 +8,10 @@ import FamilyTree from './FamilyTree';
 import Timeline from './Timeline';
 import Feed from './Feed';
 import Messages from './Messages';
-import PersonModal from './PersonModal';
+import ProfileModal from './ProfileModal';
 import SettingsModal from './SettingsModal';
 import { PostSkeleton } from './Skeleton';
+import { useToast } from '../context/ToastContext';
 
 const navItems: { id: Page; labelKey: string; icon: LucideIcon }[] = [
   { id: 'tree', labelKey: 'nav.tree', icon: TreePine },
@@ -20,11 +21,44 @@ const navItems: { id: Page; labelKey: string; icon: LucideIcon }[] = [
 ];
 
 export default function Layout() {
-  const { currentUser, loading } = useApp();
-  const { theme, setTheme, resolvedTheme, t } = useI18n();
+  const { currentUser, loading, chatRequest, familyMemberships, activeFamilyId, setActiveFamily } = useApp();
+  const { setTheme, resolvedTheme, t } = useI18n();
+  const { toast } = useToast();
   const [page, setPage] = useState<Page>('feed');
   const [profileOpen, setProfileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [switchingFamily, setSwitchingFamily] = useState(false);
+
+  const handleFamilyChange = async (familyId: string) => {
+    if (!familyId || familyId === activeFamilyId) return;
+    setSwitchingFamily(true);
+    try {
+      await setActiveFamily(familyId);
+    } catch (error) {
+      toast(`${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`, 'error');
+    } finally {
+      setSwitchingFamily(false);
+    }
+  };
+
+  const familySwitcher = familyMemberships.length > 1 ? (
+    <label className="flex items-center gap-2 rounded-xl border border-sage/15 bg-sage/5 px-3 py-2 text-sageDark">
+      <Users size={16} className="shrink-0" />
+      <select
+        aria-label={t('family.switch')}
+        className="max-w-[180px] bg-transparent text-sm font-medium outline-none dark:text-white"
+        value={activeFamilyId ?? ''}
+        disabled={switchingFamily}
+        onChange={(event) => void handleFamilyChange(event.target.value)}
+      >
+        {familyMemberships.map((family) => (
+          <option key={family.family_id} value={family.family_id} className="text-bark">
+            {family.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  ) : null;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -33,6 +67,10 @@ export default function Layout() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  useEffect(() => {
+    if (chatRequest) setPage('messages');
+  }, [chatRequest]);
 
   if (loading)
     return (
@@ -55,9 +93,12 @@ export default function Layout() {
     <div className="min-h-screen bg-paper relative">
       <header className="hidden md:block sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-bark/5">
         <div className="max-w-6xl mx-auto px-6 py-3 flex items-center justify-between">
-          <button onClick={() => setPage('tree')} className="font-serif text-xl text-bark flex items-center gap-2 hover:text-terra transition">
-            <span className="text-2xl">🕊️</span> {t('app.name')}
-          </button>
+          <div className="flex items-center gap-3">
+            <button onClick={() => setPage('tree')} className="font-serif text-xl text-bark flex items-center gap-2 hover:text-terra transition">
+              <span className="text-2xl">🕊️</span> {t('app.name')}
+            </button>
+            {familySwitcher}
+          </div>
           <nav className="flex gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
@@ -70,8 +111,7 @@ export default function Layout() {
             })}
           </nav>
           <div className="flex items-center gap-1">
-            {/* Кнопка темы */}
-            <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="p-2 rounded-full hover:bg-bark/5 text-bark/60 hover:text-bark transition" title={resolvedTheme === 'dark' ? t('layout.toLight') : t('layout.toDark')}>
+            <button onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} className="p-2 rounded-full hover:bg-bark/5 text-bark/60 hover:text-bark transition" title={resolvedTheme === 'dark' ? t('layout.toLight') : t('layout.toDark')}>
               {resolvedTheme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             </button>
             <button onClick={() => setSettingsOpen(true)} className="p-2 rounded-full hover:bg-bark/5 text-bark/60 hover:text-bark transition" title={t('settings.title')}>
@@ -92,7 +132,7 @@ export default function Layout() {
             <h1 className="font-serif text-lg text-bark">{t(current.labelKey)}</h1>
           </div>
           <div className="flex items-center gap-1">
-            <button onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="p-2 rounded-full hover:bg-bark/5 text-bark/60" title={resolvedTheme === 'dark' ? t('layout.toLight') : t('layout.toDark')}>
+            <button onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} className="p-2 rounded-full hover:bg-bark/5 text-bark/60" title={resolvedTheme === 'dark' ? t('layout.toLight') : t('layout.toDark')}>
               {resolvedTheme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             </button>
             <button onClick={() => setSettingsOpen(true)} className="p-2 rounded-full hover:bg-bark/5 text-bark/60">
@@ -103,6 +143,7 @@ export default function Layout() {
             </button>
           </div>
         </div>
+        {familySwitcher && <div className="px-4 pb-3">{familySwitcher}</div>}
       </header>
 
       <main className="main-frame pb-20 md:pb-0">
@@ -133,12 +174,13 @@ export default function Layout() {
         </div>
       </nav>
 
+      {/* Профиль (открывается при клике на аватарку) */}
       {profileOpen && currentUser && (
-        <PersonModal isOwnProfile person={{
-          id: 0, user_id: currentUser.id, full_name: currentUser.full_name, birth_date: currentUser.birth_date,
-          avatar_url: currentUser.avatar_url, biography: currentUser.biography, city: currentUser.city,
-          parent_ids: [], spouse_id: undefined, death_date: undefined, gender: undefined, photos: [], pos_x: 0, pos_y: 0,
-        }} onClose={() => setProfileOpen(false)} />
+        <ProfileModal
+          profile={currentUser}
+          canEdit
+          onClose={() => setProfileOpen(false)}
+        />
       )}
 
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
