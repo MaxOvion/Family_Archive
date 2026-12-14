@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { ReactNode } from 'react';
 import { supabase } from './supabaseClient';
 import { LEGAL_VERSION, consentItems } from './i18n/legal';
+import { ageFromBirthdate } from './utils';
 import type {
   Person, Post, Profile, TimelineEvent, Photo, Message, ChatUser,
   MessageReaction, Friendship, FriendshipStatus, FamilyMembership,
@@ -131,6 +132,8 @@ interface AppState {
 
   // Favorites
   getFavorites: () => Promise<FavoriteItem[]>;
+  pinContact: (targetUserId: string) => Promise<void>;
+  unpinContact: (targetUserId: string) => Promise<void>;
   pinMessage: (targetId: number, otherUserId: string, label?: string) => Promise<void>;
   unpinMessage: (targetId: number) => Promise<void>;
 
@@ -335,9 +338,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     invitedBy?: string,
     consents?: Record<string, boolean>,
   ) => {
+    const age = ageFromBirthdate(profile.birth_date);
+    if (age === null) throw new Error('auth.birthInvalid');
+    if (age < 16) throw new Error('auth.ageUnder16');
+    if (consents?.pd_processing !== true) throw new Error('auth.needPdConsent');
     const missingConsent = consentItems.find((item) => !consents?.[item.id]);
     if (missingConsent) throw new Error('auth.needAllConsents');
     const consentIds = Object.entries(consents ?? {}).filter(([, v]) => v).map(([k]) => k);
+    const consentAt = new Date().toISOString();
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email, password,
@@ -348,7 +356,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
           avatar_url: profile.avatar_url,
           invited_by: invitedBy || null,
           consent_ids: consentIds,
-          consent_at: new Date().toISOString(),
+          consent_at: consentAt,
+          consent_version: LEGAL_VERSION,
         },
       },
     });
@@ -356,8 +365,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     if (authData.session && consentIds.length) {
       await recordConsents(
-        Object.fromEntries(consentIds.map((id) => [id, { version: LEGAL_VERSION, date: new Date().toISOString() }])),
-      ).catch(() => undefined);
+        Object.fromEntries(consentIds.map((id) => [id, { version: LEGAL_VERSION, date: consentAt }])),
+      );
     }
 
     return { needsEmailConfirm: !authData.session };
@@ -724,10 +733,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const searchUserByPublicId = async (publicId: string): Promise<ChatUser | null> => {
+    const normalizedPublicId = publicId.trim().toUpperCase();
+    if (!normalizedPublicId) return null;
     const { data, error } = await supabase
       .from('profiles')
       .select('id, full_name, avatar_url, last_seen, public_id')
-      .eq('public_id', publicId.trim().toUpperCase())
+      .eq('public_id', normalizedPublicId)
       .maybeSingle();
     if (error) throw error;
     return (data as ChatUser) || null;
@@ -827,9 +838,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!user) return [];
     const { data, error } = await supabase.from('favorites')
       .select('*').eq('user_id', user.id).order('created_at', { ascending: false });
-    if (error) return [];
+    if (error) throw error;
     return (data as FavoriteItem[]) ?? [];
   }, []);
+
+  const pinContact = async (targetUserId: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('auth.notSignedIn');
+    if (targetUserId === user.id) throw new Error('favorites.cannotSaveSelf');
+    const { error } = await supabase.from('favorites').upsert(
+      { user_id: user.id, type: 'contact', target_user_id: targetUserId },
+      { onConflict: 'user_id,type,target_user_id' },
+    );
+    if (error) throw error;
+  };
+
+  const unpinContact = async (targetUserId: string) => {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error('auth.notSignedIn');
+    const { error } = await supabase.from('favorites')
+      .delete().eq('user_id', user.id).eq('type', 'contact').eq('target_user_id', targetUserId);
+    if (error) throw error;
+  };
 
   const pinMessage = async (targetId: number, otherUserId: string, label?: string) => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -999,7 +1029,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       getMessageReactions, toggleMessageReaction,
       updateMessage, deleteMessage,
       recordConsents, revokeConsent, getMyConsents, exportMyData,
-      getFavorites, pinMessage, unpinMessage,
+      getFavorites, pinContact, unpinContact, pinMessage, unpinMessage,
       sendFriendRequest, acceptFriendRequest, declineFriendRequest, removeFriend,
       getFriends, getFriendRequests, getFriendshipStatus,
       toggleLike, getCommentsCount,

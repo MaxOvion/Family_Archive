@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { X, Shield, FileText, Printer, ListTree, ChevronRight } from 'lucide-react';
+import { X, Shield, FileText, ShieldCheck, Printer, ListTree, ChevronRight } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { legal, type LegalDoc } from '../i18n/legal';
 
-type DocKind = 'privacy' | 'terms';
+type DocKind = 'privacy' | 'terms' | 'pdConsent';
 
 interface Props {
   kind: DocKind;
@@ -21,8 +21,12 @@ export default function LegalViewer({ kind, onClose, onAccept }: Props) {
   const doc: LegalDoc = legal[lang][kind];
   const [openSection, setOpenSection] = useState<number | null>(null);
 
-  const title = kind === 'privacy' ? t('legal.privacyTitle') : t('legal.termsTitle');
-  const Icon = kind === 'privacy' ? Shield : FileText;
+  const title = kind === 'privacy'
+    ? t('legal.privacyTitle')
+    : kind === 'terms'
+      ? t('legal.termsTitle')
+      : t('legal.pdConsentTitle');
+  const Icon = kind === 'privacy' ? Shield : kind === 'terms' ? FileText : ShieldCheck;
 
   const anchors = useMemo(
     () => doc.blocks.map((_, i) => `legal-sec-${kind}-${i}`),

@@ -107,7 +107,9 @@ export default function SettingsModal({ onClose }: Props) {
     setBusyConsent(consentId);
     try {
       await revokeConsent(consentId);
-      setConsents(await getMyConsents());
+      await deleteAccount();
+    } catch (error: unknown) {
+      toast(`${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`, 'error');
     } finally {
       setBusyConsent(null);
     }

@@ -23,15 +23,15 @@ export interface LegalDoc {
 
 const ru = {
   privacy: {
-    version: '1.0',
-    updated: '28.10.2026',
+    version: '1.1',
+    updated: '14.12.2026',
     blocks: [
       {
         heading: '1. Общие положения',
         paragraphs: [
           'Настоящая Политика конфиденциальности (далее — Политика) описывает, какие персональные данные обрабатывает сервис «Семейный архив» (далее — Оператор, Сервис), с какой целью, на каком правовом основании и какие права вам как субъекту персональных данных предоставлены.',
           'Политика разработана в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных», Регламентом (ЕС) 2016/679 (GDPR), Калифорнийским законом о защите прав потребителей в редакции CPRA (Cal. Civ. Code § 1798.100 и след.), Законом о защите персональных данных детей в сети (COPPA, 15 U.S.C. §§ 6501–6506), Законом (Бразилия) № 13.709/2018 (LGPD) и Регламентом (ЕС) 2022/2065 (Digital Services Act).',
-          'Используя Сервис, вы подтверждаете, что ознакомились с Политикой и согласны с условиями обработки ваших персональных данных. Несогласие с условиями означает прекращение использования Сервиса.',
+          'Политика описывает обработку данных, но не заменяет отдельное согласие на обработку персональных данных. До регистрации Пользователь отдельно принимает Пользовательское соглашение и ставит отдельную отметку согласия на обработку персональных данных.',
         ],
       },
       {
@@ -47,12 +47,12 @@ const ru = {
         heading: '3. Какие данные мы обрабатываем',
         paragraphs: ['Сервис обрабатывает только те данные, которые вы добровольно предоставляете при регистрации и в ходе использования:'],
         list: [
-          'Регистрационные: адрес электронной почты, идентификатор учётной записи (UUID), хеш пароля (обрабатывается Supabase, plaintext-пароль Оператору недоступен).',
-          'Профильные: ФИО, дата рождения, фотография профиля, город и место проживания, биография, публичный идентификатор для поиска и чата.',
+          'Регистрационные: адрес электронной почты и идентификатор учётной записи. Пароль обрабатывается Supabase Auth; Оператор не получает пароль в открытом виде.',
+          'Профильные: имя (ФИО, если указано), дата рождения, аватар, город, биография и публичный идентификатор.',
           'Контент семейного древа: сведения о родственниках (ФИО, даты рождения и смерти, пол, места, фотографии, биографии), связи «родитель — ребёнок», «супруги».',
-          'Коммуникационные: текст личных сообщений, метаданные переписки (отправитель, получатель, время), статусы прочтения, факт и длительность голосовых вызовов.',
+          'Коммуникационные: текст личных сообщений, метаданные переписки (отправитель, получатель, время), статусы прочтения и загруженные в чат файлы.',
           'Технические: IP-адрес, тип устройства и браузера, язык интерфейса, параметры доступности, события приложения, время последней активности.',
-          'Медиа: загружаемые фотографии и подписи к ним.',
+          'Медиа: фотографии и видео, аватар, подписи и описания к публикациям и фотографиям.',
         ],
       },
       {
@@ -61,7 +61,7 @@ const ru = {
           'Обработка осуществляется на конкретных правовых основаниях. Отсутствие основания делает обработку незаконной.',
         ],
         list: [
-          'Исполнение договора (соглашения): создание и ведение семейного древа, отображение карточек, обмен сообщениями и голосовые вызовы — ст. 6 п. 1 ч. 2 152-ФЗ; ст. 6(1)(b) GDPR; ст. 7 III LGPD.',
+          'Исполнение договора (соглашения): регистрация и вход, ведение профиля и семейного древа, семейного альбома и ленты, обмен сообщениями, хранение фото и видео, восстановление доступа — ст. 6 п. 1 ч. 2 152-ФЗ; ст. 6(1)(b) GDPR.',
           'Ваше согласие: обработка общедоступных и распространяемых внутри семьи персональных данных третьих лиц, публикация записей в ленте, обработка фотографий — ст. 9 152-ФЗ; ст. 6(1)(a), ст. 7 GDPR; ст. 7 I LGPD.',
           'Законные интересы: обеспечение безопасности, предотвращение злоупотреблений, восстановление доступа, ведение статистики отказов — ст. 6(1)(f) GDPR.',
           'Юридическая обязанность: исполнение запросов уполномоченных органов, хранение логов в пределах, установленных законом, — ст. 6 п. 1 ч. 2 пп. 2 152-ФЗ; ст. 6(1)(c) GDPR.',
@@ -79,18 +79,16 @@ const ru = {
       {
         heading: '6. Дети и возрастное ограничение',
         paragraphs: [
-          'Сервис не предназначен для лиц младше 13 лет. Регистрация лиц младше 13 лет запрещена (COPPA, 15 U.S.C. § 6502(a); ст. 8(1) GDPR при предложении услуг информационного общества; п. 1 ст. 21 152-ФЗ для сделок, требующих дееспособности).',
-          'Регистрация с 13 до 14 лет допускается только с верифицированного согласия родителя или законного представителя. Оператор принимает разумные меры для проверки такого согласия (COPPA, 16 C.F.R. § 312.5(a)(3); ст. 8(2) GDPR).',
-          'В ЕС минимальный возраст цифрового согласия может составлять от 13 до 16 лет в зависимости от государства-члена (ст. 8(1) GDPR). В РФ несогласованная с законным представителем обработка данных несовершеннолетнего удаляется по первом обращении представителя.',
-          'При обнаружении аккаунта лица младше 13 лет без подтверждения согласия представителя аккаунт и все связанные данные безвозвратно удаляются, а уведомление направляется представителю, если его контакты известны.',
+          'Регистрация в Сервисе доступна только лицам, достигшим 16 лет. Пользователь подтверждает дату рождения при регистрации; возраст проверяется до создания аккаунта.',
+          'Регистрация лиц младше 16 лет запрещена независимо от согласия родителя или представителя. При обнаружении такого аккаунта Оператор ограничивает доступ и рассматривает обращение законного представителя для удаления данных.',
         ],
       },
       {
         heading: '7. Хранение, срок и место обработки',
         paragraphs: [
-          'Данные хранятся в структурированных базах и объектном хранилище Supabase (проект размещается в регионе, выбранном при развёртывании). Supabase выступает обработчиком (processor / оператором по поручению) на основании ст. 6 п. 3 152-ФЗ и ст. 28 GDPR.',
-          'Срок хранения — до момента удаления вами аккаунта или отзыва согласия, если иное не требует закон. После удаления аккаунта персональные данные уничтожаются в срок не позднее 30 дней (ст. 21 152-ФЗ); резервные копии стираются по мере их ротации.',
-          'Метаданные, необходимые для безопасности и исполнения юридических обязанностей, могут храниться дольше — в объёме, минимально необходимом, с ограничением доступа.',
+          'Данные аккаунта, семейного древа, сообщений и медиа хранятся в базе данных и объектном хранилище Supabase, используемого Сервисом для аутентификации, базы данных, хранения файлов и realtime-функций. Регион проекта Supabase: [указать фактический регион проекта до публикации Политики].',
+          'Данные хранятся, пока аккаунт активен и это необходимо для работы функций Сервиса. При удалении аккаунта данные в базе удаляются через механизм удаления аккаунта; связанные файлы очищаются отдельно в течение 30 дней. Резервные копии очищаются по срокам проекта Supabase; их максимальный срок после удаления аккаунта: [указать подтверждённое значение до публикации Политики].',
+          'Данные, которые необходимо сохранить для исполнения обязательных требований закона или защиты прав, хранятся только в требуемом объёме и в течение применимого срока.',
         ],
       },
       {
@@ -105,7 +103,7 @@ const ru = {
         heading: '9. Раскрытие и третьи стороны',
         paragraphs: [
           'Оператор не продаёт персональные данные. Продажа или аренда базы данных пользователей является существенным нарушением Политики.',
-          'Доступ к данным получают: (а) пользователи, которых вы сами пригласили в вашу семью; (б) обработчики инфраструктуры — Supabase (база данных, хранилище, realtime-каналы), провайдер аутентификации, хостинг; (в) уполномоченные органы — по мотивированному запросу в случаях, предусмотренных законом.',
+          'Данные передаются Supabase как поставщику инфраструктуры (Supabase Auth, база данных, объектное хранилище и realtime-функции). Сведения, выбранные Пользователем для семейного доступа или публикации, становятся доступны соответствующим участникам Сервиса. Уполномоченные органы получают данные только в случаях и порядке, предусмотренных законом.',
           'Список категорий получателей предоставляется по запросу субъекта данных (ст. 8(2)(e) GDPR, ст. 14 152-ФЗ, § 1798.115 CCPA).',
         ],
       },
@@ -132,7 +130,7 @@ const ru = {
       {
         heading: '12. Сроки ответа',
         paragraphs: [
-          'Ответ на обращение предоставляется в течение 30 дней с момента регистрации обращения (ст. 20 п. 3 152-ФЗ) либо в течение одного месяца (ст. 12(3) GDPR), с возможным продлением на 2 месяца при сложных запросах. По CCPA срок — 45 дней с возможностью однократного продления ещё на 45 (§ 1798.130(a)(2)).',
+          'Контакт по вопросам обработки данных: [указать рабочий email Оператора до публикации Политики]. Ответ предоставляется в срок, установленный применимым законодательством; для запросов по 152-ФЗ — в сроки, предусмотренные ст. 20 этого закона.',
           'Отказ в удовлетворении запроса мотивируется и может быть обжалован в надзорном органе.',
         ],
       },
@@ -161,9 +159,61 @@ const ru = {
     ],
   } satisfies LegalDoc,
 
-  terms: {
+  pdConsent: {
     version: '1.0',
-    updated: '28.10.2026',
+    updated: '14.12.2026',
+    blocks: [
+      {
+        heading: '1. Оператор и форма согласия',
+        paragraphs: [
+          'Я, пользователь, добровольно, конкретно, информированно и однозначно даю отдельное согласие на обработку моих персональных данных Оператором сервиса «Семейный архив»: [указать ФИО/наименование, адрес и рабочий email Оператора до публикации документа].',
+          'Это согласие является отдельным документом и не заменяет Пользовательское соглашение или Политику обработки персональных данных. Согласие фиксируется отдельной отметкой при регистрации, вместе с редакцией документа и временем принятия.',
+        ],
+      },
+      {
+        heading: '2. Персональные данные',
+        paragraphs: ['Согласие распространяется на данные, которые я предоставляю или создаю при использовании Сервиса:'],
+        list: [
+          'адрес электронной почты, идентификатор аккаунта, имя/ФИО, дата рождения, аватар и сведения профиля;',
+          'семейное древо, сведения о родственниках и связи между карточками, внесённые мной;',
+          'текст и метаданные личных сообщений, а также файлы, отправленные в чат;',
+          'фотографии, видео, подписи, публикации и медиафайлы, которые я загружаю;',
+          'технические сведения, необходимые для входа, безопасности и работы Сервиса.',
+        ],
+      },
+      {
+        heading: '3. Цели обработки',
+        paragraphs: ['Данные обрабатываются для регистрации и аутентификации, создания и поддержки профиля, семейного древа и альбома, обмена сообщениями и медиа, обеспечения безопасности, поддержки пользователя и обработки запросов.'],
+      },
+      {
+        heading: '4. Действия с данными',
+        paragraphs: ['Оператор может собирать, записывать, систематизировать, хранить, уточнять, извлекать, использовать, передавать обработчикам инфраструктуры, предоставлять доступ в соответствии с моими настройками семейного доступа, блокировать и удалять данные. Обработка выполняется с использованием средств автоматизации.'],
+      },
+      {
+        heading: '5. Получатели',
+        paragraphs: [
+          'Для работы Сервиса данные передаются Supabase: Supabase Auth, базе данных, объектному хранилищу и realtime-функциям. Участники семьи получают доступ только к тем сведениям, которые я добавляю в общий семейный архив или публикую.',
+          'Данные не продаются. Передача государственным органам допускается только в предусмотренных законом случаях.',
+        ],
+      },
+      {
+        heading: '6. Срок и отзыв согласия',
+        paragraphs: [
+          'Согласие действует до достижения целей обработки, удаления аккаунта или его отзыва. Данные активного аккаунта хранятся, пока они необходимы для работы Сервиса. После удаления аккаунта связанные данные и файлы удаляются в сроки, указанные в Политике конфиденциальности и внутреннем порядке уничтожения данных.',
+          'Я могу отозвать согласие через доступный в Сервисе раздел настроек или по рабочему email Оператора. Отзыв согласия на обработку, необходимую для работы аккаунта, требует прекращения такой обработки и удаления аккаунта; обработка, обязательная по закону, может продолжаться только в предусмотренном законом объёме.',
+          'Контакт для отзыва: [указать рабочий email Оператора до публикации документа].',
+        ],
+      },
+      {
+        heading: '7. Подтверждение',
+        paragraphs: ['Устанавливая отдельный чекбокс «Я согласен на обработку персональных данных», я подтверждаю, что прочитал этот документ и даю согласие на указанные цели и действия. Отметка, дата/время и версия документа сохраняются как запись о согласии.'],
+      },
+    ],
+  } satisfies LegalDoc,
+
+  terms: {
+    version: '1.1',
+    updated: '14.12.2026',
     blocks: [
       {
         heading: '1. Акцепт соглашения',
@@ -183,8 +233,7 @@ const ru = {
       {
         heading: '3. Требования к Пользователю',
         paragraphs: [
-          'Пользователю должно быть не менее 13 лет, а в юрисдикциях с более высоким порогом цифрового согласия — не менее установленного возраста (ст. 8 GDPR; 15 U.S.C. § 6502; п. 1 ст. 21 152-ФЗ).',
-          'Пользователи в возрасте 13–14 лет участвуют только при подтверждённом согласии законного представителя (ст. 26 ГК РФ; ст. 8(2) GDPR).',
+          'Пользователем может быть только лицо, достигшее 16 лет. Регистрация лица младше 16 лет запрещена; согласие родителя не отменяет это ограничение.',
           'Пользователь обязан предоставить достоверные данные, поддерживать их актуальность и нести ответственность за сохранность учётных записей (ст. 491 п. 2 ГК РФ по аналогии, ст. 10 152-ФЗ).',
         ],
       },
@@ -263,15 +312,15 @@ const ru = {
 
 const en: typeof ru = {
   privacy: {
-    version: '1.0',
-    updated: '28.10.2026',
+    version: '1.1',
+    updated: '14.12.2026',
     blocks: [
       {
         heading: '1. General',
         paragraphs: [
           'This Privacy Policy describes what personal data the Family Archive service (the Operator) processes, for which purposes, on what legal basis, and which rights you have as a data subject.',
           'The Policy is drafted under Federal Law No. 152-FZ of 27 July 2006 (Russia), Regulation (EU) 2016/679 (GDPR), the California Consumer Privacy Act as amended by the CPRA (Cal. Civ. Code § 1798.100 et seq.), the Children\u2019s Online Privacy Protection Act (COPPA, 15 U.S.C. §§ 6501–6506), Brazilian Law No. 13.709/2018 (LGPD) and Regulation (EU) 2022/2065 (Digital Services Act).',
-          'By using the Service you confirm you have read the Policy and agree to the processing of your personal data as described. If you do not agree, stop using the Service.',
+          'This Policy describes data practices but is not itself the separate consent to personal-data processing. Before registration, the User separately accepts the Terms of Service and gives a separate consent to personal-data processing.',
         ],
       },
       {
@@ -287,19 +336,19 @@ const en: typeof ru = {
         heading: '3. Data we process',
         paragraphs: ['The Service processes only the data you voluntarily provide:'],
         list: [
-          'Registration: email address, account identifier (UUID), password hash (handled by Supabase; the Operator never sees plaintext passwords).',
-          'Profile: full name, date of birth, avatar, city, biography, public ID used for chat lookup.',
+          'Registration: email address and account identifier. Passwords are handled by Supabase Auth; the Operator does not receive them in readable form.',
+          'Profile: name, date of birth, avatar, city, biography and public ID.',
           'Family tree content: information about relatives (names, birth and death dates, gender, places, photos, biographies), parent-child and spouse relationships.',
-          'Communications: private message text, message metadata (sender, recipient, timestamp, read state), voice call events and duration.',
+          'Communications: private message text, message metadata (sender, recipient, timestamp, read state) and files uploaded to chats.',
           'Technical: IP address, device and browser type, interface language, accessibility settings, application events, last activity time.',
-          'Media: uploaded photographs and their captions.',
+          'Media: photographs and videos, avatars, and captions or descriptions attached to posts and photos.',
         ],
       },
       {
         heading: '4. Purposes and legal bases',
         paragraphs: ['Processing relies on specific legal bases. Processing without a legal basis is unlawful.'],
         list: [
-          'Performance of a contract: maintaining the family tree, showing cards, messaging and voice calls — Art. 6(1)(2) 152-FZ; Art. 6(1)(b) GDPR; Art. 7(III) LGPD.',
+          'Performance of a contract: registration and sign-in, profile and family tree, family album and feed, messaging, photo and video storage, and account recovery — Art. 6(1)(b) GDPR and applicable local law.',
           'Your consent: processing of personal data of third relatives shared inside the family, publishing feed posts, processing photographs — Art. 9 152-FZ; Art. 6(1)(a), Art. 7 GDPR; Art. 7(I) LGPD.',
           'Legitimate interests: security, abuse prevention, access recovery, reliability statistics — Art. 6(1)(f) GDPR.',
           'Legal obligation: responding to competent authorities, retaining logs as required by law — Art. 6(1)(2)(2) 152-FZ; Art. 6(1)(c) GDPR.',
@@ -317,18 +366,17 @@ const en: typeof ru = {
       {
         heading: '6. Children and age limits',
         paragraphs: [
-          'The Service is not intended for children under 13. Registration of users under 13 is prohibited (COPPA, 15 U.S.C. § 6502(a); Art. 8(1) GDPR; Art. 21(1) 152-FZ).',
-          'Users aged 13–14 may register only with verified parental or legal representative consent. The Operator takes reasonable steps to verify such consent (COPPA, 16 C.F.R. § 312.5(a)(3); Art. 8(2) GDPR).',
-          'In the EU the minimum age for digital consent may range from 13 to 16 depending on the Member State (Art. 8(1) GDPR). In Russia, processing of a minor\u2019s data without the representative\u2019s consent is erased upon first request.',
-          'If an under-13 account is found without verified parental consent, the account and all related data are irreversibly deleted and the representative is notified where contact details are available.',
+          'Registration is available only to people who are at least 16 years old. The User provides a date of birth during registration, and the age check takes place before account creation.',
+          'Registration of people under 16 is not allowed, even with parental or guardian consent. If such an account is discovered, the Operator restricts access and handles a legal representative\u2019s request to delete the data.',
         ],
       },
       {
         heading: '7. Storage, retention and location',
         paragraphs: [
-          'Data is stored in managed databases and object storage provided by Supabase, deployed in the region selected at setup. Supabase acts as a processor under Art. 6(3) 152-FZ and Art. 28 GDPR.',
-          'Data is kept until you delete your account or withdraw consent, unless the law requires otherwise. After account deletion personal data is destroyed within 30 days (Art. 21 152-FZ); backups are purged as they rotate.',
-          'Metadata required for security and legal obligations may be kept longer, minimised and access-restricted.',
+          'Account, family-tree, message and media data are stored in the database and object storage of Supabase, which the Service uses for authentication, database, file storage and realtime functions. The actual Supabase project region must be listed in the Service details.',
+          'Data is retained while the account is active and as needed to provide the Service. On account deletion, database records are removed through the account-deletion mechanism; related files are cleared separately within 30 days. Backups are cleared under the Supabase project retention schedule; the confirmed maximum period after account deletion must be inserted here before publication: [insert confirmed period].',
+          'Supabase project region: [insert the actual project region before publishing this Policy].',
+          'Data required by law or to establish, exercise or defend legal claims is retained only to the extent and for the period required by applicable law.',
         ],
       },
       {
@@ -343,7 +391,7 @@ const en: typeof ru = {
         heading: '9. Disclosure and third parties',
         paragraphs: [
           'The Operator does not sell personal data. Selling or renting the user database is a material breach of this Policy.',
-          'Data access is granted to: (a) users you invite to your family; (b) infrastructure processors — Supabase (database, storage, realtime channels), the authentication provider, hosting; (c) competent authorities upon a justified request within the cases provided by law.',
+          'Data is disclosed to Supabase as the infrastructure provider (Supabase Auth, database, object storage and realtime functions). Information the User chooses to share with a family or publish is visible to the relevant Service users. Competent authorities receive data only where and as required by law.',
           'A list of recipient categories is available on request (Art. 8(2)(e) GDPR, Art. 14 152-FZ, § 1798.115 CCPA).',
         ],
       },
@@ -370,7 +418,7 @@ const en: typeof ru = {
       {
         heading: '12. Response deadlines',
         paragraphs: [
-          'Requests are answered within 30 days of registration (Art. 20(3) 152-FZ) or within one month (Art. 12(3) GDPR), extendable by two months for complex requests. Under CCPA the deadline is 45 days with one 45-day extension (§ 1798.130(a)(2)).',
+          'Contact about personal-data processing: [insert the Operator\u2019s working email before publishing this Policy]. Requests are answered within the time limits required by applicable law.',
           'A refusal is reasoned and may be appealed to a supervisory authority.',
         ],
       },
@@ -398,9 +446,61 @@ const en: typeof ru = {
       },
     ],
   },
-  terms: {
+  pdConsent: {
     version: '1.0',
-    updated: '28.10.2026',
+    updated: '14.12.2026',
+    blocks: [
+      {
+        heading: '1. Operator and separate consent',
+        paragraphs: [
+          'I, the User, voluntarily, specifically, informedly and unambiguously give the Operator of Family Archive separate consent to process my personal data: [insert the Operator\u2019s full name/entity name, address and working email before publishing this document].',
+          'This consent is a separate document and does not replace the Terms of Service or the Personal Data Processing Policy. It is recorded by a separate registration checkbox together with the document version and acceptance time.',
+        ],
+      },
+      {
+        heading: '2. Personal data',
+        paragraphs: ['This consent covers data I provide or create while using the Service:'],
+        list: [
+          'email address, account identifier, name, date of birth, avatar and profile details;',
+          'family tree, relative information and relationships between entries that I add;',
+          'private message text and metadata, and files sent in chats;',
+          'photos, videos, captions, posts and media files I upload;',
+          'technical information needed for sign-in, security and Service operation.',
+        ],
+      },
+      {
+        heading: '3. Purposes',
+        paragraphs: ['Data is processed to register and authenticate my account, maintain my profile, family tree and album, exchange messages and media, secure the Service, provide support and respond to requests.'],
+      },
+      {
+        heading: '4. Processing operations',
+        paragraphs: ['The Operator may collect, record, organise, store, update, retrieve, use, disclose data to infrastructure processors, grant access according to my family-sharing settings, restrict and erase data. Processing uses automated means.'],
+      },
+      {
+        heading: '5. Recipients',
+        paragraphs: [
+          'Data is disclosed to Supabase: Supabase Auth, database, object storage and realtime functions. Family members can access only information I add to the shared family archive or publish.',
+          'Data is not sold. Disclosure to public authorities is limited to cases required by law.',
+        ],
+      },
+      {
+        heading: '6. Duration and withdrawal',
+        paragraphs: [
+          'This consent remains in effect until the purposes are fulfilled, the account is deleted or the consent is withdrawn. Active-account data is retained as needed to provide the Service. Following account deletion, related data and files are erased under the Privacy Policy and the internal data-destruction procedure.',
+          'I may withdraw consent in the Service settings or by contacting the Operator at the working email below. Withdrawal of consent for processing necessary to operate the account requires that processing to stop and the account to be deleted; processing required by law may continue only to the extent required by law.',
+          'Withdrawal contact: [insert the Operator\u2019s working email before publishing this document].',
+        ],
+      },
+      {
+        heading: '7. Confirmation',
+        paragraphs: ['By selecting the separate checkbox “I agree to the processing of personal data”, I confirm that I have read this document and consent to the stated purposes and operations. The checkbox, acceptance date/time and document version are recorded as evidence of consent.'],
+      },
+    ],
+  } satisfies LegalDoc,
+
+  terms: {
+    version: '1.1',
+    updated: '14.12.2026',
     blocks: [
       {
         heading: '1. Acceptance',
@@ -420,8 +520,7 @@ const en: typeof ru = {
       {
         heading: '3. User requirements',
         paragraphs: [
-          'The User must be at least 13 years old, or older where the local digital-consent threshold is higher (Art. 8 GDPR; 15 U.S.C. § 6502; Art. 21(1) 152-FZ).',
-          'Users aged 13–14 participate only with verified consent of a legal representative (Art. 26 Civil Code; Art. 8(2) GDPR).',
+          'The User must be at least 16 years old. Registration of people under 16 is not allowed; parental consent does not waive this restriction.',
           'The User must provide accurate data, keep it up to date and protect the credentials (Art. 10 152-FZ).',
         ],
       },
@@ -498,13 +597,13 @@ const en: typeof ru = {
   },
 };
 
-export const legal: Record<Lang, { privacy: LegalDoc; terms: LegalDoc }> = { ru, en };
+export const legal: Record<Lang, { privacy: LegalDoc; terms: LegalDoc; pdConsent: LegalDoc }> = { ru, en };
 
 /**
  * Версия юридической базы. Пишется в след согласия: доказывает, какие именно
  * редакции документов пользователь принял (GDPR ст. 7(1) — уметь это показать).
  */
-export const LEGAL_VERSION = `privacy-${ru.privacy.version}+terms-${ru.terms.version}`;
+export const LEGAL_VERSION = `privacy-${ru.privacy.version}+terms-${ru.terms.version}+pd-${ru.pdConsent.version}`;
 
 /** Ключевые согласия, которые пользователь обязан принять при регистрации. */
 export interface ConsentItem {

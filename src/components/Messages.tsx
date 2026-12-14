@@ -34,7 +34,7 @@ function mergeChatUsers(...groups: ChatUser[][]): ChatUser[] {
 export default function Messages() {
   const {
     currentUser, onlineUsers, getAllUsers, getMessages, sendMessage, markMessagesAsRead,
-    searchUserByPublicId, getFavorites, pinMessage, unpinMessage,
+    searchUserByPublicId, getFavorites, pinContact, unpinContact, pinMessage, unpinMessage,
     updateMessage, deleteMessage, uploadChatAttachment, getSignedChatAttachment, deleteChatAttachment,
     getMessageReactions, toggleMessageReaction, clearChatForMe, chatRequest, clearChatRequest,
   } = useApp();
@@ -97,8 +97,10 @@ export default function Messages() {
   }, []);
 
   const refreshFavorites = useCallback(() => {
-    getFavorites().then(setFavorites).catch(() => setFavorites([]));
-  }, [getFavorites]);
+    getFavorites().then(setFavorites).catch((error: unknown) => {
+      toast(`${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`, 'error');
+    });
+  }, [getFavorites, t, toast]);
 
   useEffect(() => {
     getAllUsers()
@@ -153,6 +155,10 @@ export default function Messages() {
 
   const savedMessageIds = useMemo(
     () => new Set(favorites.filter((f) => f.type === 'message' && f.target_id != null).map((f) => f.target_id!)),
+    [favorites],
+  );
+  const savedContactIds = useMemo(
+    () => new Set(favorites.filter((favorite) => favorite.type === 'contact' && favorite.target_user_id).map((favorite) => favorite.target_user_id!)),
     [favorites],
   );
 
@@ -558,8 +564,8 @@ export default function Messages() {
       if (!user) setSearchError(t('messages.notFound'));
       else if (user.id === currentUser?.id) setSearchError(t('messages.selfId'));
       else setSearchResult(user);
-    } catch {
-      setSearchError(t('common.error'));
+    } catch (error: unknown) {
+      setSearchError(`${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`);
     } finally {
       setSearching(false);
     }
@@ -626,8 +632,18 @@ export default function Messages() {
       if (savedMessageIds.has(msg.id)) await unpinMessage(msg.id);
       else await pinMessage(msg.id, selectedUser.id, msg.text.slice(0, 160));
       refreshFavorites();
-    } catch {
-      toast(t('common.error'), 'error');
+    } catch (error: unknown) {
+      toast(`${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`, 'error');
+    }
+  };
+
+  const toggleSaveContact = async (userId: string) => {
+    try {
+      if (savedContactIds.has(userId)) await unpinContact(userId);
+      else await pinContact(userId);
+      refreshFavorites();
+    } catch (error: unknown) {
+      toast(`${t('common.error')}: ${error instanceof Error ? error.message : String(error)}`, 'error');
     }
   };
 
@@ -746,8 +762,10 @@ export default function Messages() {
                     user={u}
                     online={isOnline(u.id)}
                     active={selectedUser?.id === u.id}
+                    saved={savedContactIds.has(u.id)}
                     onSelect={() => startChat(u)}
                     onProfile={() => void openUserProfile(u.id)}
+                    onToggleSave={() => void toggleSaveContact(u.id)}
                     index={i}
                   />
                 ))}
@@ -1279,15 +1297,19 @@ function ContactRow({
   user,
   online,
   active,
+  saved,
   onSelect,
   onProfile,
+  onToggleSave,
   index,
 }: {
   user: ChatUser;
   online: boolean;
   active: boolean;
+  saved: boolean;
   onSelect: () => void;
   onProfile: () => void;
+  onToggleSave: () => void;
   index: number;
 }) {
   const { t } = useI18n();
@@ -1324,6 +1346,18 @@ function ContactRow({
           {unreadCount > 99 ? '99+' : unreadCount}
         </span>
       )}
+      <button
+        type="button"
+        onClick={onToggleSave}
+        title={t(saved ? 'messages.unsave' : 'messages.addFavorite')}
+        aria-label={t(saved ? 'messages.unsave' : 'messages.addFavorite')}
+        aria-pressed={saved}
+        className={`shrink-0 rounded-lg p-2 transition hover:bg-terra/10 ${
+          saved ? 'text-terra' : 'text-bark/30 hover:text-terra dark:text-white/30'
+        }`}
+      >
+        {saved ? <BookmarkCheck size={15} /> : <Bookmark size={15} />}
+      </button>
     </div>
   );
 }

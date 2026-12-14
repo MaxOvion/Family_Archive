@@ -59,7 +59,10 @@ export default function Register() {
   const [viewDoc, setViewDoc] = useState<'privacy' | 'terms' | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const status = ageStatus(ageFromBirthdate(birthDate));
+  const age = ageFromBirthdate(birthDate);
+  const status = ageStatus(age);
+  const today = new Date();
+  const maxBirthDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
 
   const score = passwordScore(password);
 
@@ -140,11 +143,11 @@ export default function Register() {
     // Регистрация
     if (!fullName.trim()) return setError(t('auth.nameRequired'));
     if (!birthDate) return setError(t('auth.birthRequired'));
-    if (status === 'child') return setError(t('auth.ageUnder13'));
+    if (age === null) return setError(t('auth.birthInvalid'));
+    if (status === 'child') return setError(t('auth.ageUnder16'));
+    if (consents.pd_processing !== true) return setError(t('auth.needPdConsent'));
     if (!Object.values(consentFlags(consents)).every(Boolean))
       return setError(t('auth.needAllConsents'));
-    if (status === 'teen' && !(consents.parentConsent && consents.parentName.trim() && /@/.test(consents.parentEmail)))
-      return setError(t('auth.parentRequired'));
 
     setLoading(true);
     try {
@@ -185,10 +188,6 @@ export default function Register() {
       <LegalViewer
         kind={viewDoc}
         onClose={() => setViewDoc(null)}
-        onAccept={() => {
-          setConsents((c) => ({ ...c, [viewDoc]: true }));
-          setViewDoc(null);
-        }}
       />
     );
   }
@@ -442,7 +441,7 @@ export default function Register() {
                         type="date"
                         className="input"
                         value={birthDate}
-                        max={new Date().toISOString().slice(0, 10)}
+                        max={maxBirthDate}
                         onChange={(e) => setBirthDate(e.target.value)}
                         autoComplete="bday"
                       />
@@ -499,6 +498,16 @@ export default function Register() {
                   </p>
                 )}
               </form>
+              {mode === 'login' && (
+                <nav aria-label={t('auth.legalDocuments')} className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs">
+                  <button type="button" onClick={() => setViewDoc('privacy')} className="text-terra hover:underline">
+                    {t('legal.privacyTitle')}
+                  </button>
+                  <button type="button" onClick={() => setViewDoc('terms')} className="text-terra hover:underline">
+                    {t('legal.termsTitle')}
+                  </button>
+                </nav>
+              )}
             </>
           )}
         </div>
@@ -554,6 +563,7 @@ function Field({
 /** Переводим технические сообщения Supabase в человеческие. */
 function mapError(err: any, t: (k: string) => string): string {
   const m = String(err?.message ?? '');
+  if (m === 'auth.ageUnder16' || m === 'auth.birthInvalid' || m === 'auth.needPdConsent' || m === 'auth.needAllConsents') return t(m);
   if (/Invalid login credentials/i.test(m)) return t('auth.errInvalidCreds');
   if (/already registered|already been registered|User already registered/i.test(m)) return t('auth.errAlready');
   if (/Email not confirmed|not confirmed/i.test(m)) return t('auth.errUnconfirmed');
